@@ -1357,7 +1357,7 @@
       wrap.innerHTML = msgsToShow.map(m => {
         let bodyHtml = escapeHtml(m.text);
         if (query) {
-          const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\]/g, '\$&')})`, 'gi');
+          const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
           bodyHtml = bodyHtml.replace(re, '<mark>$1</mark>');
         }
 
