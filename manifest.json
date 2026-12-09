@@ -1,0 +1,12 @@
+{
+  "name": "هدهد سليمان | HUDHUD Pro v3",
+  "short_name": "هدهد سليمان",
+  "description": "منصة التواصل الفوري المتكاملة: تعديل الرسائل، إيموجي، ملفات، رسائل مؤقتة، وصوت حقيقي.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f9fb",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar"
+}
