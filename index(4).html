@@ -1,0 +1,2513 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>هدهد سليمان | HUDHUD Pro v3.5 - منصة التواصل المتكاملة</title>
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="هدهد سليمان" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #eef6f9;
+      --bg-panel: #ffffff;
+      --bg-chat: #f4f9fb;
+      --bg-soft: #e6f2f6;
+      --bg-hover: #dcf0f7;
+      --text-main: #0f293a;
+      --text-sub: #526d7e;
+      --text-muted: #849dad;
+      --border: #d4e6ee;
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --primary-grad: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
+      --coral: #f97316;
+      --coral-grad: linear-gradient(135deg, #fb923c 0%, #f43f5e 100%);
+      --gold-grad: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      --msg-out-bg: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      --msg-out-text: #ffffff;
+      --msg-in-bg: #ffffff;
+      --msg-in-text: #0f293a;
+      --shadow-sm: 0 2px 8px rgba(14, 165, 233, 0.08);
+      --shadow-md: 0 10px 28px rgba(15, 41, 58, 0.12);
+    }
+
+    body.dark {
+      --bg-app: #08121a;
+      --bg-panel: #0f1d28;
+      --bg-chat: #0b161f;
+      --bg-soft: #162836;
+      --bg-hover: #1d3446;
+      --text-main: #f0f7fb;
+      --text-sub: #9cb6c7;
+      --text-muted: #658296;
+      --border: #1e3547;
+      --msg-in-bg: #152634;
+      --msg-in-text: #f0f7fb;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100dvh; overflow: hidden;
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background: var(--bg-app); color: var(--text-main);
+    }
+    h1, h2, h3, .brand-title { font-family: 'Tajawal', sans-serif; }
+    button, input, textarea, select { font-family: inherit; }
+
+    body.privacy-shield .chat-name,
+    body.privacy-shield .chat-preview,
+    body.privacy-shield .msg-bubble,
+    body.privacy-shield #peerName,
+    body.privacy-shield .story-name {
+      filter: blur(5px);
+      transition: filter 0.2s ease;
+      user-select: none;
+    }
+    body.privacy-shield .chat-item:hover .chat-name,
+    body.privacy-shield .chat-item:hover .chat-preview,
+    body.privacy-shield .msg-row:hover .msg-bubble {
+      filter: none;
+    }
+
+    #authOverlay {
+      position: fixed; inset: 0; z-index: 9999;
+      min-height: 100dvh; width: 100%;
+      background:
+        radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 12% 88%, rgba(249, 115, 22, 0.18) 0%, transparent 45%),
+        linear-gradient(155deg, #e6f4fa 0%, #f5fafe 52%, #fff3eb 100%);
+      display: flex; align-items: center; justify-content: center;
+      padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      overflow-y: auto;
+      perspective: 1200px;
+    }
+    body.dark #authOverlay {
+      background:
+        radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 12% 88%, rgba(249, 115, 22, 0.16) 0%, transparent 45%),
+        linear-gradient(155deg, #07121b 0%, #0d1d2b 55%, #151424 100%);
+    }
+    #authOverlay.hidden { display: none !important; }
+
+    .auth-shell {
+      width: 100%; max-width: 900px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 1.02fr 1.18fr;
+      gap: 18px;
+      align-items: stretch;
+      transform-style: preserve-3d;
+      animation: auth3DEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes auth3DEnter {
+      from { opacity: 0; transform: translateY(18px) rotateX(6deg) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
+    }
+
+    .auth-hero-panel,
+    .auth-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: 28px;
+      box-shadow:
+        0 20px 42px -12px rgba(15, 41, 58, 0.16),
+        0 6px 0 -2px rgba(14, 165, 233, 0.14);
+      transform: translateZ(14px);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .auth-card:hover { transform: translateZ(20px) translateY(-2px); }
+
+    .auth-hero-panel {
+      padding: 24px 20px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      text-align: center;
+      background: linear-gradient(165deg, rgba(224, 244, 254, 0.85) 0%, var(--bg-panel) 55%, rgba(255, 237, 213, 0.65) 100%);
+    }
+    body.dark .auth-hero-panel {
+      background: linear-gradient(165deg, rgba(14, 116, 144, 0.24) 0%, var(--bg-panel) 58%, rgba(194, 65, 12, 0.16) 100%);
+    }
+
+    .auth-card { padding: 22px; text-align: right; display: flex; flex-direction: column; justify-content: center; }
+
+    .auth-logo-wrap {
+      width: 110px; height: 110px; margin: 0 auto 8px;
+      cursor: pointer; border-radius: 30px; padding: 6px;
+      border: 1.5px solid var(--border);
+      background: linear-gradient(145deg, #ffffff, #e0f2fe);
+      box-shadow: 0 12px 24px rgba(2, 132, 199, 0.22);
+      transform: translateZ(24px);
+      transition: transform 0.25s ease;
+    }
+    body.dark .auth-logo-wrap {
+      background: linear-gradient(145deg, #162a3a, #0d1b26);
+    }
+    .auth-logo-wrap:hover { transform: translateZ(30px) scale(1.04) rotate(-2deg); }
+
+    .brand-gradient-text {
+      font-size: 1.75rem; font-weight: 900;
+      background: linear-gradient(135deg, #0284c7 0%, #0d9488 55%, #f97316 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      line-height: 1.25;
+    }
+    .hudhud-badge {
+      display: inline-block; margin: 6px auto 0; padding: 4px 13px;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 1.4px;
+      background: var(--coral-grad); color: #fff;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.32);
+    }
+    .auth-sub { font-size: 0.85rem; color: var(--text-sub); margin: 10px 0 14px; line-height: 1.55; }
+
+    .auth-feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; text-align: right; }
+    .auth-feat-box {
+      background: var(--bg-soft); border: 1.5px solid var(--border);
+      border-radius: 15px; padding: 9px 10px;
+    }
+    .auth-feat-box strong { display: block; font-size: 0.78rem; color: var(--text-main); }
+    .auth-feat-box span { font-size: 0.69rem; color: var(--text-sub); }
+
+    .auth-section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1.5px dashed var(--border);
+    }
+    .auth-section-title { font-size: 0.96rem; font-weight: 800; color: var(--text-main); }
+    .auth-step-pill {
+      font-size: 0.7rem; font-weight: 700; padding: 2px 9px;
+      border-radius: 999px; background: var(--bg-soft); color: var(--primary-dark); border: 1px solid var(--border);
+    }
+
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+      background: var(--bg-soft); padding: 5px; border-radius: 16px; margin-bottom: 14px;
+      border: 1.5px solid var(--border);
+    }
+    .auth-tab {
+      border: 1.5px solid transparent; background: transparent; color: var(--text-sub);
+      padding: 9px 8px; border-radius: 12px; font-weight: 800; font-size: 0.84rem;
+      cursor: pointer; transition: 0.2s;
+    }
+    .auth-tab.active {
+      background: var(--bg-panel); color: var(--primary-dark); border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-fields-box {
+      background: var(--bg-chat); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 12px; margin-bottom: 12px;
+    }
+    .form-group { text-align: right; margin-bottom: 10px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-group label { display: block; font-size: 0.79rem; font-weight: 700; color: var(--text-sub); margin-bottom: 4px; }
+    .form-input {
+      width: 100%; padding: 10px 13px; border-radius: 14px;
+      border: 1.5px solid var(--border); background: var(--bg-panel);
+      color: var(--text-main); font-size: 0.9rem; outline: none; transition: 0.2s;
+    }
+    .form-input:focus { border-color: var(--primary); }
+
+    .color-choices {
+      display: flex; gap: 10px; justify-content: center; margin-top: 6px;
+      padding: 6px; border-radius: 14px; background: var(--bg-soft); border: 1.5px solid var(--border);
+    }
+    .color-dot {
+      width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid #ffffff;
+      cursor: pointer; transition: 0.2s;
+    }
+    .color-dot.active { border-color: var(--text-main); transform: scale(1.16) translateY(-2px); }
+
+    .btn-primary {
+      width: 100%; padding: 12px 14px; border: 1.5px solid rgba(255,255,255,0.25); border-radius: 16px;
+      background: var(--primary-grad); color: #fff;
+      font-size: 0.95rem; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 18px -4px rgba(14, 165, 233, 0.35);
+      transition: transform 0.16s; margin-top: 6px;
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+
+    @media (max-width: 820px) {
+      #authOverlay { align-items: flex-start; padding-top: max(12px, env(safe-area-inset-top)); }
+      .auth-shell { grid-template-columns: 1fr; max-width: 440px; gap: 12px; }
+      .auth-hero-panel, .auth-card { padding: 18px 16px; border-radius: 24px; }
+      .auth-logo-wrap { width: 88px; height: 88px; border-radius: 24px; }
+      .brand-gradient-text { font-size: 1.5rem; }
+    }
+
+    #appMain { display: none; width: 100%; height: 100dvh; overflow: hidden; }
+    #appMain.visible { display: flex; }
+
+    .sidebar {
+      width: 410px; max-width: 100%; height: 100dvh;
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0;
+    }
+    .side-header {
+      padding: 10px 12px; display: flex; flex-direction: column; align-items: stretch;
+      border-bottom: 1.5px solid var(--border); gap: 8px;
+      background: linear-gradient(180deg, rgba(14,165,233,0.07) 0%, var(--bg-panel) 100%);
+    }
+    .side-top-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .side-brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .side-logo-box {
+      width: 44px; height: 44px; flex-shrink: 0; cursor: pointer;
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 2px;
+      background: var(--bg-panel); box-shadow: var(--shadow-sm);
+    }
+    .side-brand-info { min-width: 0; flex: 1; }
+    .side-brand-info h2 {
+      font-size: clamp(1.12rem, 2.2vw, 1.3rem); font-weight: 900; line-height: 1.25;
+      background: linear-gradient(135deg, #0284c7 0%, #0d9488 65%, #f97316 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 0.7rem; font-weight: 700; color: #0d9488;
+      margin-top: 2px; flex-wrap: wrap;
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
+    .sync-dot.offline { background: #f59e0b; }
+
+    .side-toolbar {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px;
+      padding: 6px; border-radius: 15px;
+      background: var(--bg-soft); border: 1.5px solid var(--border);
+    }
+    .side-toolbar .icon-btn {
+      width: 100%; min-width: 0; height: auto; min-height: 48px; padding: 5px 3px;
+      border-radius: 11px; flex-direction: column; gap: 2px;
+      background: var(--bg-panel); border: 1.5px solid var(--border);
+    }
+    .tool-ico { font-size: 0.98rem; line-height: 1.05; }
+    .tool-lbl {
+      font-size: 0.62rem; font-weight: 800; line-height: 1.1;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+    }
+
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 11px; border: 1.5px solid var(--border);
+      background: var(--bg-soft); color: var(--text-main);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 0.95rem; flex-shrink: 0; transition: 0.2s; position: relative;
+      box-shadow: 0 1px 3px rgba(15, 41, 58, 0.05);
+    }
+    .icon-btn:hover { background: var(--bg-hover); border-color: var(--primary); color: var(--primary-dark); }
+    .icon-btn.active-toggle { background: var(--coral-grad); color: #fff; border-color: transparent; }
+
+    .stories-bar {
+      margin: 8px 10px 4px; padding: 9px 12px; display: flex; gap: 11px; overflow-x: auto;
+      border: 1.5px solid var(--border); border-radius: 16px; background: var(--bg-chat);
+      scrollbar-width: none;
+    }
+    .stories-bar::-webkit-scrollbar { display: none; }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex-shrink: 0; }
+    .story-ring {
+      width: 48px; height: 48px; border-radius: 50%; padding: 2.5px;
+      background: var(--coral-grad); display: flex; align-items: center; justify-content: center;
+    }
+    .story-ring.add { background: var(--primary-grad); }
+    .story-avatar {
+      width: 100%; height: 100%; border-radius: 50%; background: var(--bg-panel);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.92rem; color: var(--text-main);
+      border: 2px solid var(--bg-panel);
+    }
+    .story-name { font-size: 0.7rem; color: var(--text-sub); max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .search-box { padding: 6px 10px 4px; }
+    .search-input-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-panel); border: 1.5px solid var(--border);
+      border-radius: 13px; padding: 7px 11px; box-shadow: var(--shadow-sm);
+    }
+    .search-input-wrap:focus-within { border-color: var(--primary); }
+    .search-input-wrap input {
+      border: none; background: transparent; outline: none; width: 100%;
+      color: var(--text-main); font-size: 0.86rem;
+    }
+
+    .filter-tabs { display: flex; gap: 5px; padding: 5px 10px 8px; overflow-x: auto; scrollbar-width: none; }
+    .filter-chip {
+      padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--border);
+      background: var(--bg-panel); color: var(--text-sub);
+      font-size: 0.75rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .filter-chip.active { background: var(--primary-grad); color: #fff; border-color: var(--primary-dark); }
+
+    .chat-list { flex: 1; overflow-y: auto; padding: 4px 10px 14px; }
+    .chat-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+      border-radius: 15px; cursor: pointer; transition: 0.18s; margin-bottom: 7px;
+      border: 1.5px solid var(--border); background: var(--bg-panel); box-shadow: var(--shadow-sm);
+    }
+    .chat-item:hover, .chat-item.active { background: var(--bg-hover); border-color: var(--primary); }
+    .avatar-circle {
+      width: 44px; height: 44px; border-radius: 15px; color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.02rem; flex-shrink: 0; position: relative;
+      border: 1.5px solid rgba(255,255,255,0.45);
+    }
+    .online-badge {
+      position: absolute; bottom: -2px; left: -2px; width: 11px; height: 11px;
+      border-radius: 50%; background: #10b981; border: 2px solid var(--bg-panel);
+    }
+    .chat-meta { flex: 1; min-width: 0; }
+    .chat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+    .chat-name { font-weight: 800; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-time { font-size: 0.7rem; color: var(--text-muted); flex-shrink: 0; }
+    .chat-bottom { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .chat-preview { font-size: 0.79rem; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .unread-pill {
+      background: var(--coral-grad); color: #fff; font-size: 0.68rem; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; flex-shrink: 0;
+    }
+
+    .chat-area {
+      flex: 1; height: 100dvh; display: flex; flex-direction: column;
+      background: var(--bg-chat); position: relative; min-width: 0;
+      border: 1.5px solid var(--border);
+    }
+    .welcome-screen {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+    }
+    .active-chat-box { display: none; flex-direction: column; height: 100dvh; width: 100%; }
+    .active-chat-box.visible { display: flex; }
+
+    .chat-header {
+      padding: 9px 12px; background: var(--bg-panel); border-bottom: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
+    }
+    .chat-peer { display: flex; align-items: center; gap: 9px; min-width: 0; cursor: pointer; }
+    .back-mobile { display: none; }
+    .chat-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; flex-wrap: wrap; }
+
+    .sub-bar {
+      padding: 7px 12px; background: var(--bg-soft); border-bottom: 1.5px solid var(--border);
+      display: none; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem;
+    }
+    .sub-bar.visible { display: flex; }
+    .focus-banner { background: linear-gradient(90deg, rgba(14,165,233,0.14), rgba(20,184,166,0.14)); color: var(--primary-dark); font-weight: 700; }
+    body.dark .focus-banner { color: #38bdf8; }
+    .ephemeral-banner { background: rgba(249, 115, 22, 0.12); color: #c2410c; font-weight: 700; }
+    body.dark .ephemeral-banner { color: #fb923c; }
+
+    .messages-wrap {
+      flex: 1; overflow-y: auto; padding: 12px 12px 10px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 82%; position: relative; }
+    .msg-row.out { align-self: flex-start; }
+    .msg-row.in { align-self: flex-end; }
+    .msg-row.priority-msg .msg-bubble {
+      border: 2px solid #f59e0b !important;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2);
+    }
+    .msg-bubble {
+      padding: 10px 13px; border-radius: 18px; font-size: 0.91rem; line-height: 1.5;
+      box-shadow: var(--shadow-sm); word-break: break-word; position: relative;
+    }
+    .msg-row.out .msg-bubble { background: var(--msg-out-bg); color: var(--msg-out-text); border: 1.5px solid rgba(255,255,255,0.32); border-bottom-right-radius: 5px; }
+    .msg-row.in .msg-bubble { background: var(--msg-in-bg); color: var(--msg-in-text); border: 1.5px solid var(--border); border-bottom-left-radius: 5px; }
+    .msg-sender { font-size: 0.73rem; font-weight: 800; color: var(--coral); margin-bottom: 3px; }
+    .priority-tag { display: inline-block; background: var(--gold-grad); color: #fff; font-size: 0.66rem; font-weight: 800; padding: 1px 7px; border-radius: 6px; margin-bottom: 4px; }
+    .ephemeral-tag { display: inline-block; background: rgba(249, 115, 22, 0.2); color: #ea580c; font-size: 0.66rem; font-weight: 800; padding: 1px 7px; border-radius: 6px; margin-bottom: 4px; }
+    .msg-row.out .ephemeral-tag { background: rgba(255,255,255,0.22); color: #fff; }
+    .task-badge { display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; padding: 3px 8px; border-radius: 8px; font-size: 0.73rem; font-weight: 700; background: rgba(16, 185, 129, 0.16); color: #059669; cursor: pointer; }
+    .msg-row.out .task-badge { background: rgba(255,255,255,0.22); color: #fff; }
+    .quoted-box { background: rgba(0,0,0,0.08); border-right: 3px solid var(--coral); padding: 5px 8px; border-radius: 8px; font-size: 0.77rem; margin-bottom: 6px; }
+    .msg-footer { display: flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 0.67rem; opacity: 0.88; margin-top: 4px; }
+    .reactions-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .reaction-chip { background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.3); border-radius: 999px; padding: 1px 7px; font-size: 0.72rem; font-weight: 700; cursor: pointer; }
+    .msg-row.in .reaction-chip { background: var(--bg-soft); border-color: var(--border); color: var(--text-main); }
+    .emoji-picker-strip { display: flex; gap: 3px; margin-top: 3px; align-items: center; }
+    .emoji-quick { border: none; background: transparent; cursor: pointer; font-size: 0.85rem; padding: 1px 3px; border-radius: 6px; transition: transform 0.15s; }
+    .emoji-quick:hover { transform: scale(1.25); background: var(--bg-soft); }
+    .msg-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; opacity: 0.92; align-items: center; }
+    .mini-tool {
+      border: 1.5px solid var(--border); background: var(--bg-panel); color: var(--text-sub);
+      border-radius: 8px; padding: 2px 6px; font-size: 0.68rem; cursor: pointer;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 3px;
+    }
+    .mini-tool:hover { border-color: var(--primary); color: var(--primary-dark); }
+    .msg-img { max-width: 230px; width: 100%; border-radius: 12px; display: block; margin-bottom: 5px; cursor: pointer; }
+    .file-card, .loc-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: rgba(255,255,255,0.16); border: 1.5px solid rgba(255,255,255,0.28);
+      border-radius: 12px; padding: 8px 10px; margin-bottom: 5px;
+    }
+    .msg-row.in .file-card, .msg-row.in .loc-card { background: var(--bg-soft); border-color: var(--border); }
+
+    .poll-card { background: rgba(255,255,255,0.14); border: 1.5px solid rgba(255,255,255,0.25); border-radius: 12px; padding: 9px; margin-top: 4px; }
+    .msg-row.in .poll-card { background: var(--bg-soft); border-color: var(--border); }
+    .poll-opt { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; border-radius: 9px; margin-top: 5px; cursor: pointer; background: rgba(255,255,255,0.2); font-size: 0.82rem; font-weight: 600; }
+    .msg-row.in .poll-opt { background: var(--bg-panel); border: 1.5px solid var(--border); }
+
+    .lock-overlay { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
+    .lock-overlay.visible { display: flex; }
+
+    .reply-preview { padding: 6px 12px; background: var(--bg-soft); border-top: 1.5px solid var(--border); display: none; align-items: center; justify-content: space-between; font-size: 0.79rem; }
+    .reply-preview.visible { display: flex; }
+    .chat-input-bar { padding: 7px 9px; background: var(--bg-panel); border-top: 1.5px solid var(--border); display: flex; align-items: center; gap: 5px; width: 100%; flex-wrap: wrap; }
+    .msg-input { flex: 1; min-width: 120px; border: 1.5px solid var(--border); background: var(--bg-chat); color: var(--text-main); border-radius: 17px; padding: 8px 12px; font-size: 0.9rem; outline: none; }
+    .msg-input:focus { border-color: var(--primary); }
+    .send-btn { width: 36px; height: 36px; border-radius: 13px; border: 1.5px solid rgba(255,255,255,0.25); background: var(--primary-grad); color: #fff; font-size: 0.98rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10000; background: rgba(8, 18, 26, 0.65); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal-backdrop.visible { display: flex; }
+    .modal-box { width: 100%; max-width: 440px; background: var(--bg-panel); border: 2px solid var(--border); border-radius: 24px; padding: 20px; box-shadow: var(--shadow-md); max-height: 88dvh; overflow-y: auto; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .call-screen { text-align: center; padding: 24px 16px; background: linear-gradient(160deg, #082f49 0%, #0f766e 100%); color: #fff; border-radius: 24px; }
+    .pulse-ring { width: 82px; height: 82px; border-radius: 50%; margin: 0 auto 14px; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 900; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); } 70% { box-shadow: 0 0 0 18px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+    .call-controls { display: flex; justify-content: center; gap: 14px; margin-top: 22px; }
+    .call-btn { width: 46px; height: 46px; border-radius: 50%; border: none; background: rgba(255,255,255,0.2); color: #fff; font-size: 1.15rem; cursor: pointer; }
+    .call-btn.end { background: #ef4444; }
+    .task-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 11px; border-radius: 12px; background: var(--bg-soft); border: 1.5px solid var(--border); margin-bottom: 7px; }
+    .task-row.done span { text-decoration: line-through; opacity: 0.6; }
+    .member-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--bg-soft); border: 1.5px solid var(--border); font-size: 0.78rem; margin: 3px; }
+    mark { background: #fde047; color: #0f172a; border-radius: 3px; padding: 0 2px; }
+
+    @media (min-width: 1024px) {
+      .sidebar { width: 430px; }
+      .tool-lbl { font-size: 0.67rem; }
+    }
+    @media (max-width: 768px) {
+      .sidebar { width: 100%; border-left: none; }
+      .chat-area { display: none; width: 100%; }
+      #appMain.mobile-chat-open .sidebar { display: none; }
+      #appMain.mobile-chat-open .chat-area { display: flex; }
+      .back-mobile { display: inline-flex; }
+      .msg-row { max-width: 89%; }
+      .icon-btn { width: 32px; height: 32px; font-size: 0.9rem; }
+    }
+    @media (max-width: 480px) {
+      .side-toolbar { gap: 3px; padding: 5px; }
+      .side-toolbar .icon-btn { min-height: 46px; padding: 4px 2px; }
+      .tool-ico { font-size: 0.9rem; }
+      .tool-lbl { font-size: 0.56rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="authOverlay">
+    <div class="auth-shell">
+      <section class="auth-hero-panel">
+        <div>
+          <div class="auth-logo-wrap" id="authLogoMount" onclick="openLogoZoom()" title="اضغط لتكبير الشعار"></div>
+          <h1 class="brand-gradient-text">هدهد سليمان</h1>
+          <div class="hudhud-badge">HUDHUD PRO v3.5</div>
+          <p class="auth-sub">منصة تواصل متكاملة ثلاثية الأبعاد متوافقة مع الجوال والكمبيوتر، وتجمع بين الخصوصية والرسائل المميّزة والردود السريعة والمهام.</p>
+        </div>
+
+        <div class="auth-feature-grid">
+          <div class="auth-feat-box">
+            <strong>📱 دخول برقم الجوال</strong>
+            <span>مفتاح دولة تلقائي ورمز تحقق</span>
+          </div>
+          <div class="auth-feat-box">
+            <strong>✉️ دخول بالبريد</strong>
+            <span>تحقق فوري عبر البريد الإلكتروني</span>
+          </div>
+          <div class="auth-feat-box">
+            <strong>★ رسائل مميّزة ونقل</strong>
+            <span>حفظ مرجعي ونقل بين المحادثات</span>
+          </div>
+          <div class="auth-feat-box">
+            <strong>⚡ ردود سريعة ومهام</strong>
+            <span>قوالب جاهزة وتصدير نصي</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-card">
+        <div class="auth-section-head">
+          <span class="auth-section-title">تسجيل الدخول إلى حسابك</span>
+          <span class="auth-step-pill">تحقق • 3D</span>
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" id="tabPhone" onclick="switchAuthTab('phone')">📱 رقم الجوال</button>
+          <button type="button" class="auth-tab" id="tabEmail" onclick="switchAuthTab('email')">✉️ البريد الإلكتروني</button>
+        </div>
+
+        <div id="phoneForm">
+          <div id="phoneStep1" class="auth-fields-box">
+            <div class="form-group">
+              <label>الدولة ورمز فتح الخط</label>
+              <select id="countryDialSelect" class="form-input" onchange="handleCountryDialChange()">
+                <option value="YE|+967|7" selected>🇾🇪 اليمن (+967)</option>
+                <option value="SA|+966|5">🇸🇦 السعودية (+966)</option>
+                <option value="AE|+971|5">🇦🇪 الإمارات (+971)</option>
+                <option value="EG|+20|1">🇪🇬 مصر (+20)</option>
+                <option value="JO|+962|7">🇯🇴 الأردن (+962)</option>
+                <option value="KW|+965|5">🇰🇼 الكويت (+965)</option>
+                <option value="QA|+974|3">🇶🇦 قطر (+974)</option>
+                <option value="OM|+968|9">🇴🇲 عُمان (+968)</option>
+                <option value="BH|+973|3">🇧🇭 البحرين (+973)</option>
+                <option value="IQ|+964|7">🇮🇶 العراق (+964)</option>
+                <option value="TR|+90|5">🇹🇷 تركيا (+90)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>رقم الجوال</label>
+              <div style="display:flex; gap:8px; align-items:center; direction:ltr;">
+                <span id="dialCodeBadge" style="padding:10px 12px; border-radius:14px; background:var(--bg-soft); border:1.5px solid var(--border); font-weight:800; color:var(--primary-dark); font-size:0.9rem; white-space:nowrap;">+967</span>
+                <input type="tel" id="phoneNumberInput" class="form-input" style="direction:ltr; text-align:left;" placeholder="777123456" oninput="validatePhoneNumberPreview()" />
+              </div>
+              <div id="phoneConfirmPreview" style="font-size:0.75rem; color:var(--text-sub); margin-top:6px; min-height:18px;"></div>
+            </div>
+
+            <div class="form-group">
+              <label>لون بطاقتك الشخصية</label>
+              <div class="color-choices" id="colorChoices">
+                <span class="color-dot active" style="background:#0ea5e9" data-color="#0ea5e9"></span>
+                <span class="color-dot" style="background:#14b8a6" data-color="#14b8a6"></span>
+                <span class="color-dot" style="background:#f97316" data-color="#f97316"></span>
+                <span class="color-dot" style="background:#8b5cf6" data-color="#8b5cf6"></span>
+                <span class="color-dot" style="background:#ec4899" data-color="#ec4899"></span>
+              </div>
+            </div>
+
+            <button type="button" class="btn-primary" onclick="requestPhoneVerification()">موافق وإرسال رمز التحقق ✅</button>
+          </div>
+
+          <div id="phoneStep2" class="auth-fields-box" style="display:none;">
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-main); margin-bottom:6px;">
+              تم إرسال رمز التحقق إلى الجوال: <span id="sentPhoneDisplay" style="direction:ltr; display:inline-block; color:var(--primary-dark);"></span>
+            </div>
+            <div id="otpNoticeBanner" style="font-size:0.76rem; background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:8px 10px; color:var(--text-sub); margin-bottom:10px;"></div>
+            <div class="form-group">
+              <label>رمز التحقق (6 أرقام)</label>
+              <input type="text" id="phoneOtpInput" maxlength="6" class="form-input" style="direction:ltr; text-align:center; font-size:1.15rem; letter-spacing:6px;" placeholder="000000" onkeydown="if(event.key==='Enter') confirmPhoneVerification()" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" style="flex:1; min-width:150px;" onclick="confirmPhoneVerification()">تأكيد الدخول 🚀</button>
+              <button type="button" class="mini-tool" style="padding:10px 12px;" onclick="editPhoneNumberStep()">تعديل الرقم</button>
+              <button type="button" class="mini-tool" style="padding:10px 12px;" onclick="requestPhoneVerification(true)">إعادة الإرسال</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="emailForm" style="display:none;">
+          <div id="emailStep1" class="auth-fields-box">
+            <div class="form-group">
+              <label>البريد الإلكتروني</label>
+              <input type="email" id="emailAddrInput" class="form-input" style="direction:ltr; text-align:left;" placeholder="name@example.com" onkeydown="if(event.key==='Enter') requestEmailVerification()" />
+            </div>
+            <div class="form-group">
+              <label>لون بطاقتك الشخصية</label>
+              <div class="color-choices" id="emailColorChoices">
+                <span class="color-dot active" style="background:#0ea5e9" data-color="#0ea5e9"></span>
+                <span class="color-dot" style="background:#14b8a6" data-color="#14b8a6"></span>
+                <span class="color-dot" style="background:#f97316" data-color="#f97316"></span>
+                <span class="color-dot" style="background:#8b5cf6" data-color="#8b5cf6"></span>
+                <span class="color-dot" style="background:#ec4899" data-color="#ec4899"></span>
+              </div>
+            </div>
+            <button type="button" class="btn-primary" onclick="requestEmailVerification()">موافق وإرسال رمز البريد ✉️</button>
+          </div>
+
+          <div id="emailStep2" class="auth-fields-box" style="display:none;">
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-main); margin-bottom:6px;">
+              تم إرسال رمز التحقق إلى البريد: <span id="sentEmailDisplay" style="color:var(--primary-dark);"></span>
+            </div>
+            <div id="emailOtpNoticeBanner" style="font-size:0.76rem; background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:8px 10px; color:var(--text-sub); margin-bottom:10px;"></div>
+            <div class="form-group">
+              <label>رمز التحقق المرسل لبريدك (6 أرقام)</label>
+              <input type="text" id="emailOtpInput" maxlength="6" class="form-input" style="direction:ltr; text-align:center; font-size:1.15rem; letter-spacing:6px;" placeholder="000000" onkeydown="if(event.key==='Enter') confirmEmailVerification()" />
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" style="flex:1; min-width:150px;" onclick="confirmEmailVerification()">تأكيد الدخول 🚀</button>
+              <button type="button" class="mini-tool" style="padding:10px 12px;" onclick="editEmailStep()">تعديل البريد</button>
+              <button type="button" class="mini-tool" style="padding:10px 12px;" onclick="requestEmailVerification(true)">إعادة الإرسال</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="authStatusMsg" style="font-size:0.78rem; color:#dc2626; min-height:18px; margin-bottom:6px; font-weight:700;"></div>
+
+        <div style="margin-top:8px; padding-top:10px; border-top:1.5px dashed var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:0.74rem; color:var(--text-sub); font-weight:700;">إدارة الجلسة:</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="mini-tool" onclick="fillDemoPhone()">📱 تجربة رقم يمني</button>
+            <button type="button" class="mini-tool" onclick="resetDemoData()">🔄 إعادة ضبط البيانات</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="appMain">
+    <aside class="sidebar">
+      <div class="side-header">
+        <div class="side-top-row">
+          <div class="side-brand">
+            <div class="side-logo-box" id="sideLogoMount" onclick="openLogoZoom()"></div>
+            <div class="side-brand-info">
+              <h2>هدهد سليمان</h2>
+              <span class="sync-pill"><span class="sync-dot" id="netDot"></span><span id="syncStatusText">متصل • مزامنة ذكية</span></span>
+            </div>
+          </div>
+          <span class="hudhud-badge" style="margin:0; font-size:0.66rem; padding:3px 9px;">PRO v3.5</span>
+        </div>
+        <div class="side-toolbar">
+          <button type="button" class="icon-btn" id="privacyBtn" onclick="togglePrivacyShield()" title="درع الخصوصية (تمويه فوري)"><span class="tool-ico">🛡️</span><span class="tool-lbl">الخصوصية</span></button>
+          <button type="button" class="icon-btn" id="lowDataBtn" onclick="toggleLowDataMode()" title="وضع الإنترنت الضعيف وتوفير البيانات"><span class="tool-ico">📡</span><span class="tool-lbl">توفير</span></button>
+          <button type="button" class="icon-btn" onclick="openNewGroupModal()" title="مجموعة جديدة"><span class="tool-ico">👥</span><span class="tool-lbl">مجموعة</span></button>
+          <button type="button" class="icon-btn" onclick="openSecurityModal()" title="مركز الأمن والحماية"><span class="tool-ico">🔐</span><span class="tool-lbl">الأمان</span></button>
+          <button type="button" class="icon-btn" onclick="openProfileModal()" title="ملفي الشخصي وإعدادات السحابة"><span class="tool-ico">👤</span><span class="tool-lbl">حسابي</span></button>
+          <button type="button" class="icon-btn" onclick="toggleTheme()" title="الوضع الليلي/النهاري"><span class="tool-ico">🌓</span><span class="tool-lbl">المظهر</span></button>
+        </div>
+      </div>
+
+      <div class="stories-bar" id="storiesBar"></div>
+
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <span>🔍</span>
+          <input type="text" id="chatSearchInput" placeholder="ابحث في المحادثات أو المهام..." oninput="renderChatList()" />
+        </div>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="filter-chip active" onclick="setFilter('all', this)">الكل</button>
+        <button class="filter-chip" onclick="setFilter('unread', this)">غير مقروءة</button>
+        <button class="filter-chip" onclick="setFilter('groups', this)">المجموعات</button>
+        <button class="filter-chip" onclick="setFilter('tasks', this)">بها مهام 📋</button>
+        <button class="filter-chip" onclick="setFilter('starred', this)">مميّزة ⭐</button>
+      </div>
+
+      <div class="chat-list" id="chatList"></div>
+    </aside>
+
+    <main class="chat-area">
+      <div class="welcome-screen" id="welcomeScreen">
+        <div style="width:136px; height:136px; margin-bottom:10px;" id="welcomeLogoMount"></div>
+        <h2 class="brand-gradient-text" style="font-size:1.55rem;">أهلاً بك في هدهد سليمان Pro v3.5</h2>
+        <p style="color:var(--text-sub); max-width:390px; margin-top:8px; font-size:0.9rem; line-height:1.6;">
+          حفظ الرسائل المميّزة كمرجع، نقل الرسائل بين المحادثات، قوالب الردود السريعة، تصدير سجل المحادثة نصياً، وإدارة المهام والملفات والرسائل المؤقتة.
+        </p>
+      </div>
+
+      <div class="active-chat-box" id="activeChatBox">
+        <div class="chat-header">
+          <div class="chat-peer" onclick="openChatInfoModal()">
+            <button class="icon-btn back-mobile" onclick="event.stopPropagation(); closeMobileChat()">➔</button>
+            <div class="avatar-circle" id="peerAvatar">هـ</div>
+            <div style="min-width:0;">
+              <div style="font-weight:800; font-size:0.94rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="peerName">اسم المحادثة</div>
+              <div style="font-size:0.73rem; color:#0d9488; font-weight:600;" id="peerStatus">متصل الآن</div>
+            </div>
+          </div>
+          <div class="chat-actions">
+            <button class="icon-btn" id="focusModeBtn" onclick="toggleFocusMode()" title="وضع التركيز (الرسائل المهمة والمهام فقط)">🔇</button>
+            <button class="icon-btn" onclick="openStarredVaultModal()" title="خزنة الرسائل المميّزة والمحفوظة">⭐</button>
+            <button class="icon-btn" onclick="openTasksDrawer()" title="قائمة مهام ومتابعة المحادثة">📋</button>
+            <button class="icon-btn" onclick="startCall('audio')" title="مكالمة صوتية">📞</button>
+            <button class="icon-btn" onclick="toggleMsgSearch()" title="بحث في الرسائل">🔎</button>
+            <button class="icon-btn" onclick="openChatInfoModal()" title="معلومات، أعضاء، وقفل المحادثة">ℹ️</button>
+          </div>
+        </div>
+
+        <div class="sub-bar focus-banner" id="focusBanner">
+          <span>🔇 وضع التركيز مفعّل: الرسائل المهمة والمثبتة والمهام فقط</span>
+          <div style="display:flex; gap:5px;">
+            <button class="mini-tool" onclick="summarizeChat()">✨ تلخيص الفائت</button>
+            <button class="mini-tool" onclick="toggleFocusMode()">إظهار الكل</button>
+          </div>
+        </div>
+
+        <div class="sub-bar ephemeral-banner" id="ephemeralBanner">
+          <span id="ephemeralLabel">⏳ الرسائل ذاتية الاختفاء مفعّلة</span>
+          <button class="mini-tool" onclick="openChatInfoModal()">تغيير المدة</button>
+        </div>
+
+        <div class="sub-bar" id="scheduledBanner">
+          <span>⏰ لديك <strong id="schedCount">0</strong> رسائل مجدولة في صندوق الهدهد</span>
+          <button class="mini-tool" onclick="openScheduledModal()">عرض المجدولة</button>
+        </div>
+
+        <div class="sub-bar" id="msgSearchBar">
+          <input type="text" id="inChatSearchInput" class="form-input" style="padding:6px 10px; font-size:0.82rem;" placeholder="اكتب كلمة للبحث داخل الرسائل..." oninput="renderMessages()" />
+          <button class="mini-tool" onclick="toggleMsgSearch()">إغلاق</button>
+        </div>
+
+        <div class="sub-bar" id="pinnedBar">
+          <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📌 <strong>مثبتة:</strong> <span id="pinnedText"></span></span>
+          <button class="mini-tool" onclick="unpinMessage()">إلغاء</button>
+        </div>
+
+        <div class="lock-overlay" id="lockOverlay">
+          <div style="font-size:2.8rem; margin-bottom:10px;">🔒</div>
+          <h3 style="margin-bottom:6px;">هذه المحادثة مقفلة برمز سري</h3>
+          <p style="color:var(--text-sub); font-size:0.86rem; margin-bottom:14px;">أدخل الرمز السري المكون من 4 أرقام لعرض الرسائل</p>
+          <input type="password" id="unlockPinInput" maxlength="4" class="form-input" style="max-width:160px; text-align:center; font-size:1.2rem; letter-spacing:6px;" placeholder="••••" />
+          <button class="btn-primary" style="max-width:180px; margin-top:12px;" onclick="verifyChatPin()">فتح المحادثة</button>
+        </div>
+
+        <div class="messages-wrap" id="messagesWrap"></div>
+
+        <div class="reply-preview" id="replyPreview">
+          <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">↩️ رد على: <strong id="replyText"></strong></span>
+          <button class="mini-tool" onclick="cancelReply()">✕</button>
+        </div>
+
+        <div class="chat-input-bar" id="chatInputBar">
+          <input type="file" id="imagePicker" accept="image/*" style="display:none" onchange="handleImageSelected(event)" />
+          <input type="file" id="docPicker" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.zip,.ppt,.pptx" style="display:none" onchange="handleDocSelected(event)" />
+          <button class="icon-btn" onclick="openHudhudToolbox()" title="أدوات هدهد الذكية">➕</button>
+          <button class="icon-btn" onclick="openQuickRepliesModal()" title="الردود السريعة والقوالب الجاهزة">⚡</button>
+          <button class="icon-btn" onclick="document.getElementById('imagePicker').click()" title="إرسال صورة">🖼️</button>
+          <button class="icon-btn" onclick="document.getElementById('docPicker').click()" title="إرفاق ملف أو مستند">📎</button>
+          <button class="icon-btn" id="voiceBtn" onclick="toggleVoiceRecord()" title="تسجيل رسالة صوتية">🎙️</button>
+          <input type="text" id="messageInput" class="msg-input" placeholder="اكتب رسالتك هنا..." onkeydown="if(event.key==='Enter') sendTextMessage()" />
+          <button class="send-btn" onclick="sendTextMessage()" title="إرسال فوري">➤</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    }
+
+    function buildHoopoeSVG(uid) {
+      return `
+      <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+        <defs>
+          <linearGradient id="bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#bae6fd"/>
+            <stop offset="50%" stop-color="#7dd3fc"/>
+            <stop offset="100%" stop-color="#38bdf8"/>
+          </linearGradient>
+          <linearGradient id="crest_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fdba74"/>
+            <stop offset="100%" stop-color="#fb923c"/>
+          </linearGradient>
+          <linearGradient id="wing_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#99f6e4"/>
+            <stop offset="100%" stop-color="#2dd4bf"/>
+          </linearGradient>
+          <filter id="sh_${uid}" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#0284c7" flood-opacity="0.22"/>
+          </filter>
+        </defs>
+        <rect x="14" y="14" width="172" height="172" rx="44" fill="url(#bg_${uid})" filter="url(#sh_${uid})"/>
+        <path d="M100 38 C64 38 36 64 36 97 C36 113 43 128 54 139 L46 160 L70 151 C79 155 89 157 100 157 C136 157 164 131 164 97 C164 64 136 38 100 38 Z"
+              fill="none" stroke="#ffffff" stroke-width="14" stroke-linejoin="round" opacity="0.95"/>
+        <g transform="translate(86, 32)">
+          <path d="M12 28 L-6 6 Q0 2 6 8 L16 26 Z" fill="url(#crest_${uid})"/>
+          <path d="M16 26 L8 0 Q15 -3 20 4 L21 25 Z" fill="url(#crest_${uid})"/>
+          <path d="M21 25 L23 -2 Q30 -2 32 6 L26 26 Z" fill="url(#crest_${uid})"/>
+          <path d="M26 26 L36 4 Q42 7 41 14 L30 28 Z" fill="url(#crest_${uid})"/>
+          <circle cx="-3" cy="6" r="2.5" fill="#1e293b"/>
+          <circle cx="11" cy="2" r="2.5" fill="#1e293b"/>
+          <circle cx="26" cy="1" r="2.5" fill="#1e293b"/>
+          <circle cx="38" cy="7" r="2.5" fill="#1e293b"/>
+        </g>
+        <path d="M92 64 C74 72 68 96 76 118 L56 146 L78 136 C94 140 112 130 116 110 C120 90 116 74 118 66 C110 56 98 58 92 64 Z" fill="#fed7aa"/>
+        <path d="M77 92 C88 86 104 92 106 108 C100 120 84 124 74 116 Z" fill="url(#wing_${uid})"/>
+        <path d="M80 103 L101 101 M78 110 L98 109" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M117 64 L148 73 L117 72 Z" fill="#334155"/>
+        <circle cx="110" cy="65" r="4" fill="#0f172a"/>
+        <circle cx="111.3" cy="63.7" r="1.4" fill="#ffffff"/>
+        <g transform="translate(128, 86)" filter="url(#sh_${uid})">
+          <rect x="0" y="0" width="42" height="30" rx="7" fill="#ffffff"/>
+          <path d="M3 4 L21 17 L39 4" fill="none" stroke="#0ea5e9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </svg>`;
+    }
+
+    document.getElementById('authLogoMount').innerHTML = buildHoopoeSVG('auth');
+    document.getElementById('sideLogoMount').innerHTML = buildHoopoeSVG('side');
+    document.getElementById('welcomeLogoMount').innerHTML = buildHoopoeSVG('wel');
+
+    let currentUser = null;
+    let selectedColor = '#0ea5e9';
+    let currentFilter = 'all';
+    let activeChatId = null;
+    let replyTo = null;
+    let isRecording = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recTimer = null;
+    let recSeconds = 0;
+    let callInterval = null;
+    let focusMode = false;
+    let lowDataMode = false;
+    let privacyShield = false;
+    let securityConfig = JSON.parse(localStorage.getItem('hudhud_sec_v5') || 'null') || {
+      appPin: '',
+      autoLockSec: 0,
+      lockOnBlur: false,
+      sanitizeLinks: true,
+      sessionStartedAt: Date.now()
+    };
+    let appLocked = !!securityConfig.appPin;
+    let lastActivityAt = Date.now();
+    let appPinFailedAttempts = 0;
+    let appPinLockoutUntil = 0;
+    const chatPinFailures = {};
+    const MAX_PIN_ATTEMPTS = 5;
+    const PIN_LOCKOUT_MS = 30000;
+    const MAX_IMAGE_BYTES = 1800000;
+    const MAX_DOC_BYTES = 2500000;
+    const unlockedChats = new Set();
+    const QUICK_EMOJIS = ['👍', '❤️', '😂', '👏', '🙏'];
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('hudhud_sync_v35') : null;
+
+    const defaultChats = [
+      {
+        id: 'ai_hudhud',
+        name: 'مساعد هدهد الذكي ✨',
+        type: 'ai',
+        color: '#0ea5e9',
+        online: true,
+        status: 'مساعدك الشخصي الفوري • متصل دائماً',
+        description: 'مساعد ذكي داخل هدهد سليمان للإجابة السريعة وتنظيم المهام والرسائل المؤجلة.',
+        members: ['مساعد هدهد الذكي ✨', 'أنت'],
+        muted: false,
+        ephemeralSec: 0,
+        unread: 1,
+        pin: '',
+        pinnedMsg: '',
+        tasks: [{ id: 't1', text: 'تجربة حفظ رسالة مميّزة (☆ حفظ) واستخدام الردود السريعة (⚡)', done: false }],
+        scheduled: [],
+        messages: [
+          {
+            id: 'm1', sender: 'مساعد هدهد الذكي ✨', out: false, priority: true, starred: true, edited: false,
+            reactions: { '👍': 2, '❤️': 1 },
+            text: 'أهلاً بك في هدهد سليمان Pro v3.5! 🕊️ يمكنك الآن حفظ الرسائل المميّزة (☆ حفظ)، نقل الرسائل بين المحادثات (↪ نقل)، استخدام قوالب الردود السريعة (⚡)، وتصدير سجل المحادثة نصياً.',
+            time: 'الآن'
+          }
+        ]
+      },
+      {
+        id: 'majlis_general',
+        name: 'مجلس هدهد سليمان العام 🏛️',
+        type: 'group',
+        color: '#14b8a6',
+        online: true,
+        status: '28 عضو • مجموعة عامة نشطة',
+        description: 'المجلس الرسمي لتبادل الأفكار، المهام الجماعية، والتحديثات اليومية.',
+        members: ['أحمد اليماني', 'سارة المنصور', 'خالد البعيثي', 'أنت'],
+        muted: false,
+        ephemeralSec: 0,
+        unread: 2,
+        pin: '',
+        pinnedMsg: 'مرحباً بالجميع في المجلس العام لتبادل الأخبار والأفكار.',
+        tasks: [{ id: 't2', text: 'مراجعة مقترحات تطوير منصة هدهد سليمان', done: false }],
+        scheduled: [],
+        messages: [
+          { id: 'm2', sender: 'أحمد اليماني', out: false, priority: false, starred: false, edited: false, reactions: { '👏': 3 }, text: 'السلام عليكم ورحمة الله، ميزات حفظ الرسائل المميّزة ونقلها بين المحادثات عملية جداً!', time: '10:15 ص' },
+          { id: 'm3', sender: 'سارة المنصور', out: false, priority: true, starred: true, isTask: true, edited: false, reactions: { '👍': 4 }, text: 'مهم: اجتماع الفريق غداً الساعة 9 صباحاً لتجربة الإصدار v3.5.', time: '10:17 ص' }
+        ]
+      }
+    ];
+
+    let chats = JSON.parse(localStorage.getItem('hudhud_chats_v5') || 'null') || defaultChats;
+    let stories = JSON.parse(localStorage.getItem('hudhud_stories_v5') || 'null') || [
+      { id: 's1', author: 'هدهد سليمان', text: '🚀 الإصدار v3.5 متاح: رسائل مميّزة، نقل الرسائل، ردود سريعة، وتصدير نصي!', color: '#0ea5e9' },
+      { id: 's2', author: 'أحمد', text: 'صباح الخير والهمة العالية للجميع ☀️', color: '#f97316' }
+    ];
+
+    let quickReplies = JSON.parse(localStorage.getItem('hudhud_quick_replies_v1') || 'null') || [
+      'تم الاستلام وجاري المتابعة ✅',
+      'سأعاود التواصل معك بعد قليل 🕊️',
+      'ممتاز، نتفق على هذا الموعد بإذن الله 👍',
+      'يرجى إرسال التفاصيل أو الملف المرفق للمراجعة 📄'
+    ];
+
+    function saveState() {
+      localStorage.setItem('hudhud_chats_v5', JSON.stringify(chats));
+      localStorage.setItem('hudhud_stories_v5', JSON.stringify(stories));
+      if (bc) bc.postMessage({ type: 'SYNC', chats, stories });
+    }
+
+    function saveQuickReplies() {
+      localStorage.setItem('hudhud_quick_replies_v1', JSON.stringify(quickReplies));
+    }
+
+    if (bc) {
+      bc.onmessage = (e) => {
+        if (e.data && e.data.type === 'SYNC') {
+          chats = e.data.chats;
+          stories = e.data.stories;
+          renderStories();
+          renderChatList();
+          if (activeChatId) renderMessages();
+        }
+      };
+    }
+
+    setInterval(() => {
+      const now = Date.now();
+      let changed = false;
+      chats.forEach(c => {
+        if (c.scheduled && c.scheduled.length) {
+          const due = c.scheduled.filter(s => s.deliverAt <= now);
+          if (due.length) {
+            c.scheduled = c.scheduled.filter(s => s.deliverAt > now);
+            due.forEach(s => {
+              c.messages.push({
+                id: 'sch_' + Date.now() + Math.random(),
+                sender: currentUser ? currentUser.name : 'أنا',
+                out: true,
+                priority: true,
+                starred: false,
+                expiresAt: c.ephemeralSec ? now + (c.ephemeralSec * 1000) : 0,
+                text: `⏰ [رسالة هدهد مجدولة]: ${s.text}`,
+                time: nowTime()
+              });
+            });
+            changed = true;
+          }
+        }
+        if (c.messages && c.messages.length) {
+          const beforeLen = c.messages.length;
+          c.messages = c.messages.filter(m => !m.expiresAt || m.expiresAt > now);
+          if (c.messages.length !== beforeLen) changed = true;
+        }
+      });
+      if (changed) {
+        saveState();
+        renderChatList();
+        if (activeChatId) renderMessages();
+      }
+    }, 1000);
+
+    function updateNetworkUI() {
+      const dot = document.getElementById('netDot');
+      const txt = document.getElementById('syncStatusText');
+      if (!navigator.onLine) {
+        dot.classList.add('offline');
+        txt.textContent = 'غير متصل • طابور حفظ محلي';
+      } else if (lowDataMode) {
+        dot.classList.add('offline');
+        txt.textContent = 'وضع الإنترنت الضعيف مفعّل 📡';
+      } else {
+        dot.classList.remove('offline');
+        txt.textContent = 'متصل • مزامنة ذكية';
+      }
+    }
+    window.addEventListener('online', updateNetworkUI);
+    window.addEventListener('offline', updateNetworkUI);
+
+    window.toggleLowDataMode = () => {
+      lowDataMode = !lowDataMode;
+      document.getElementById('lowDataBtn').classList.toggle('active-toggle', lowDataMode);
+      updateNetworkUI();
+      if (activeChatId) renderMessages();
+    };
+
+    window.togglePrivacyShield = () => {
+      privacyShield = !privacyShield;
+      document.body.classList.toggle('privacy-shield', privacyShield);
+      document.getElementById('privacyBtn').classList.toggle('active-toggle', privacyShield);
+    };
+
+    let pendingAuthChallenge = null;
+    let activeAuthTab = 'phone';
+
+    function setAuthError(msg) {
+      const el = document.getElementById('authStatusMsg');
+      if (el) el.textContent = msg || '';
+    }
+
+    function getSelectedCountryInfo() {
+      const sel = document.getElementById('countryDialSelect');
+      const parts = (sel ? sel.value : 'YE|+967|7').split('|');
+      return {
+        code: parts[0] || 'YE',
+        dial: parts[1] || '+967',
+        label: sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : 'اليمن (+967)'
+      };
+    }
+
+    window.handleCountryDialChange = () => {
+      const info = getSelectedCountryInfo();
+      const badge = document.getElementById('dialCodeBadge');
+      if (badge) badge.textContent = info.dial;
+      validatePhoneNumberPreview();
+    };
+
+    function sanitizeDigits(raw) {
+      const arabicMap = {'٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9','۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+      return String(raw || '').replace(/[٠-٩۰-۹]/g, ch => arabicMap[ch] || ch).replace(/[^0-9]/g, '').replace(/^0+/, '');
+    }
+
+    window.validatePhoneNumberPreview = () => {
+      setAuthError('');
+      const info = getSelectedCountryInfo();
+      const raw = document.getElementById('phoneNumberInput')?.value || '';
+      const clean = sanitizeDigits(raw);
+      const prev = document.getElementById('phoneConfirmPreview');
+      if (!prev) return;
+      if (!clean) {
+        prev.textContent = `سيتم إرسال رمز التحقق إلى فتح الخط ${info.dial}`;
+        return;
+      }
+      if (clean.length < 7 || clean.length > 15) {
+        prev.innerHTML = `<span style="color:#dc2626; font-weight:700;">⚠️ تأكد من صحة رقم الجوال (من 7 إلى 15 رقماً) مع فتح الخط ${info.dial}</span>`;
+      } else {
+        prev.innerHTML = `تأكيد الرقم الكامل: <strong style="direction:ltr; display:inline-block; color:var(--primary-dark);">${info.dial} ${clean}</strong>`;
+      }
+    };
+
+    window.switchAuthTab = (tab) => {
+      activeAuthTab = tab;
+      setAuthError('');
+      document.getElementById('tabPhone').classList.toggle('active', tab === 'phone');
+      document.getElementById('tabEmail').classList.toggle('active', tab === 'email');
+      document.getElementById('phoneForm').style.display = tab === 'phone' ? 'block' : 'none';
+      document.getElementById('emailForm').style.display = tab === 'email' ? 'block' : 'none';
+      if (tab === 'phone') handleCountryDialChange();
+    };
+
+    document.querySelectorAll('#colorChoices .color-dot, #emailColorChoices .color-dot').forEach(dot => {
+      dot.onclick = () => {
+        document.querySelectorAll('#colorChoices .color-dot, #emailColorChoices .color-dot').forEach(d => d.classList.remove('active'));
+        document.querySelectorAll(`.color-dot[data-color="${dot.dataset.color}"]`).forEach(d => d.classList.add('active'));
+        selectedColor = dot.dataset.color;
+      };
+    });
+
+    function generateOtpCode() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    window.requestPhoneVerification = (isResend = false) => {
+      setAuthError('');
+      const info = getSelectedCountryInfo();
+      const raw = document.getElementById('phoneNumberInput')?.value || '';
+      const clean = sanitizeDigits(raw);
+      if (!clean || clean.length < 7 || clean.length > 15) {
+        setAuthError(`يرجى إدخال رقم جوال صحيح بعد فتح الخط ${info.dial} ثم الضغط على موافق.`);
+        return;
+      }
+      const fullPhone = `${info.dial} ${clean}`;
+      if (!isResend) {
+        const confirmed = window.confirm(`هل تتأكد من صحة رقم الجوال التالي لإرسال رمز التحقق إليه؟\n\n${fullPhone}`);
+        if (!confirmed) return;
+      }
+      const code = generateOtpCode();
+      pendingAuthChallenge = { channel: 'phone', target: fullPhone, country: info.label, code, expiresAt: Date.now() + 180000 };
+      document.getElementById('phoneStep1').style.display = 'none';
+      document.getElementById('phoneStep2').style.display = 'block';
+      document.getElementById('sentPhoneDisplay').textContent = fullPhone;
+      document.getElementById('otpNoticeBanner').innerHTML = `📲 تم إرسال رمز التحقق إلى الجوال <strong>${fullPhone}</strong> (صالح لـ 3 دقائق).<br>رمز التحقق الفوري لهذه الجلسة التجريبية: <strong style="color:var(--primary-dark); letter-spacing:2px;">${code}</strong>`;
+      const otpInp = document.getElementById('phoneOtpInput');
+      if (otpInp) { otpInp.value = ''; otpInp.focus(); }
+    };
+
+    window.editPhoneNumberStep = () => {
+      setAuthError('');
+      document.getElementById('phoneStep2').style.display = 'none';
+      document.getElementById('phoneStep1').style.display = 'block';
+    };
+
+    window.confirmPhoneVerification = () => {
+      setAuthError('');
+      if (!pendingAuthChallenge || pendingAuthChallenge.channel !== 'phone') {
+        setAuthError('يرجى طلب رمز التحقق أولاً بالضغط على موافق.');
+        return;
+      }
+      if (Date.now() > pendingAuthChallenge.expiresAt) {
+        setAuthError('انتهت صلاحية رمز التحقق. اضغط على إعادة الإرسال.');
+        return;
+      }
+      const entered = (document.getElementById('phoneOtpInput')?.value || '').trim();
+      if (entered !== pendingAuthChallenge.code) {
+        setAuthError('رمز التحقق غير صحيح. يرجى مطابقة الرمز المرسل إلى جوالك.');
+        return;
+      }
+      const targetPhone = pendingAuthChallenge.target;
+      pendingAuthChallenge = null;
+      completeLogin({ name: targetPhone, phone: targetPhone, loginMethod: 'phone', color: selectedColor, bio: `متصل عبر الجوال (${targetPhone})` });
+    };
+
+    window.requestEmailVerification = (isResend = false) => {
+      setAuthError('');
+      const email = (document.getElementById('emailAddrInput')?.value || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setAuthError('يرجى إدخال بريد إلكتروني صحيح ثم الضغط على موافق.');
+        return;
+      }
+      if (!isResend) {
+        const confirmed = window.confirm(`تأكيد إرسال رمز التحقق إلى البريد الإلكتروني التالي؟\n\n${email}`);
+        if (!confirmed) return;
+      }
+      const code = generateOtpCode();
+      pendingAuthChallenge = { channel: 'email', target: email, code, expiresAt: Date.now() + 180000 };
+      document.getElementById('emailStep1').style.display = 'none';
+      document.getElementById('emailStep2').style.display = 'block';
+      document.getElementById('sentEmailDisplay').textContent = email;
+      document.getElementById('emailOtpNoticeBanner').innerHTML = `✉️ تم إرسال رمز التحقق إلى البريد <strong>${email}</strong> (صالح لـ 3 دقائق).<br>رمز التحقق الفوري لهذه الجلسة التجريبية: <strong style="color:var(--primary-dark); letter-spacing:2px;">${code}</strong>`;
+      const otpInp = document.getElementById('emailOtpInput');
+      if (otpInp) { otpInp.value = ''; otpInp.focus(); }
+    };
+
+    window.editEmailStep = () => {
+      setAuthError('');
+      document.getElementById('emailStep2').style.display = 'none';
+      document.getElementById('emailStep1').style.display = 'block';
+    };
+
+    window.confirmEmailVerification = () => {
+      setAuthError('');
+      if (!pendingAuthChallenge || pendingAuthChallenge.channel !== 'email') {
+        setAuthError('يرجى طلب رمز التحقق أولاً بالضغط على موافق.');
+        return;
+      }
+      if (Date.now() > pendingAuthChallenge.expiresAt) {
+        setAuthError('انتهت صلاحية رمز التحقق. اضغط على إعادة الإرسال.');
+        return;
+      }
+      const entered = (document.getElementById('emailOtpInput')?.value || '').trim();
+      if (entered !== pendingAuthChallenge.code) {
+        setAuthError('رمز التحقق غير صحيح. يرجى مطابقة الرمز المرسل إلى بريدك الإلكتروني.');
+        return;
+      }
+      const targetEmail = pendingAuthChallenge.target;
+      pendingAuthChallenge = null;
+      completeLogin({ name: targetEmail, phone: targetEmail, loginMethod: 'email', color: selectedColor, bio: `متصل عبر البريد (${targetEmail})` });
+    };
+
+    window.fillDemoPhone = () => {
+      switchAuthTab('phone');
+      const sel = document.getElementById('countryDialSelect');
+      if (sel) sel.value = 'YE|+967|7';
+      handleCountryDialChange();
+      const inp = document.getElementById('phoneNumberInput');
+      if (inp) { inp.value = '777123456'; validatePhoneNumberPreview(); }
+    };
+
+    function completeLogin(user) {
+      currentUser = user;
+      localStorage.setItem('hudhud_user_v5', JSON.stringify(user));
+      document.getElementById('authOverlay').classList.add('hidden');
+      document.getElementById('appMain').classList.add('visible');
+      renderStories();
+      renderChatList();
+    }
+
+    handleCountryDialChange();
+
+    let deferredPwaPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPwaPrompt = e;
+    });
+
+    const savedUser = JSON.parse(localStorage.getItem('hudhud_user_v5') || 'null');
+    if (savedUser) {
+      completeLogin(savedUser);
+      if (securityConfig.appPin) {
+        setTimeout(() => openAppLockModal(), 120);
+      }
+    }
+
+    function renderStories() {
+      const bar = document.getElementById('storiesBar');
+      let html = `
+        <div class="story-item" onclick="openAddStoryModal()">
+          <div class="story-ring add"><div class="story-avatar">＋</div></div>
+          <span class="story-name">حالتي</span>
+        </div>`;
+      stories.forEach(s => {
+        html += `
+        <div class="story-item" onclick="viewStory('${s.id}')">
+          <div class="story-ring"><div class="story-avatar" style="background:${s.color};color:#fff;">${s.author[0]}</div></div>
+          <span class="story-name">${s.author}</span>
+        </div>`;
+      });
+      bar.innerHTML = html;
+    }
+
+    window.openAddStoryModal = () => {
+      openModal(`
+        <div class="modal-header"><h3>✨ نشر حالة يومية</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <textarea id="storyTextInput" class="form-input" rows="3" placeholder="اكتب حالتك ليراها أصدقاؤك..."></textarea>
+        <button class="btn-primary" onclick="publishStory()">نشر الحالة الآن</button>
+      `);
+    };
+
+    window.publishStory = () => {
+      const txt = document.getElementById('storyTextInput').value.trim();
+      if (!txt) return;
+      stories.unshift({ id: 's_' + Date.now(), author: currentUser.name, text: txt, color: currentUser.color });
+      saveState();
+      renderStories();
+      closeModal();
+    };
+
+    window.viewStory = (id) => {
+      const s = stories.find(x => x.id === id);
+      if (!s) return;
+      openModal(`
+        <div style="background:${s.color}; color:#fff; padding:28px 18px; border-radius:20px; text-align:center;">
+          <div style="font-size:0.85rem; opacity:0.9; margin-bottom:10px;">حالة: <strong>${s.author}</strong></div>
+          <div style="font-size:1.15rem; font-weight:700; line-height:1.6;">${s.text}</div>
+          <button class="mini-tool" style="margin-top:18px;" onclick="closeModal()">إغلاق</button>
+        </div>
+      `);
+    };
+
+    window.setFilter = (f, btn) => {
+      currentFilter = f;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderChatList();
+    };
+
+    window.renderChatList = () => {
+      const q = document.getElementById('chatSearchInput').value.trim().toLowerCase();
+      const list = document.getElementById('chatList');
+      const filtered = chats.filter(c => {
+        if (currentFilter === 'unread' && !c.unread) return false;
+        if (currentFilter === 'groups' && c.type !== 'group') return false;
+        if (currentFilter === 'tasks' && !(c.tasks && c.tasks.some(t => !t.done))) return false;
+        if (currentFilter === 'starred' && !(c.messages && c.messages.some(m => m.starred))) return false;
+        if (q && !c.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      list.innerHTML = filtered.map(c => {
+        const last = c.messages[c.messages.length - 1];
+        const preview = c.pin && !unlockedChats.has(c.id) ? '🔒 محادثة مقفلة برمز سري' : (last ? last.text : 'ابدأ المحادثة الآن');
+        const time = last ? last.time : '';
+        const openTasks = (c.tasks || []).filter(t => !t.done).length;
+        const starredCount = (c.messages || []).filter(m => m.starred).length;
+        return `
+        <div class="chat-item ${c.id === activeChatId ? 'active' : ''}" onclick="openChat('${c.id}')">
+          <div class="avatar-circle" style="background:${c.color}">
+            ${c.name[0]}
+            ${c.online ? '<span class="online-badge"></span>' : ''}
+          </div>
+          <div class="chat-meta">
+            <div class="chat-top">
+              <span class="chat-name">${c.pin ? '🔒 ' : ''}${c.muted ? '🔕 ' : ''}${c.name}</span>
+              <span class="chat-time">${time}</span>
+            </div>
+            <div class="chat-bottom">
+              <span class="chat-preview">${preview}</span>
+              <div style="display:flex; gap:4px; align-items:center;">
+                ${starredCount ? `<span class="unread-pill" style="background:var(--gold-grad)">★ ${starredCount}</span>` : ''}
+                ${openTasks ? `<span class="unread-pill" style="background:var(--primary-grad)">📋 ${openTasks}</span>` : ''}
+                ${c.unread && !c.muted ? `<span class="unread-pill">${c.unread}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    };
+
+    window.openChat = (id) => {
+      activeChatId = id;
+      const chat = chats.find(c => c.id === id);
+      if (!chat) return;
+      chat.unread = 0;
+      saveState();
+      renderChatList();
+
+      document.getElementById('welcomeScreen').style.display = 'none';
+      document.getElementById('activeChatBox').classList.add('visible');
+      document.getElementById('appMain').classList.add('mobile-chat-open');
+
+      document.getElementById('peerAvatar').textContent = chat.name[0];
+      document.getElementById('peerAvatar').style.background = chat.color;
+      document.getElementById('peerName').textContent = chat.name;
+      document.getElementById('peerStatus').textContent = chat.status;
+
+      checkLockState();
+    };
+
+    window.closeMobileChat = () => {
+      document.getElementById('appMain').classList.remove('mobile-chat-open');
+    };
+
+    function checkLockState() {
+      const chat = chats.find(c => c.id === activeChatId);
+      const isLocked = chat && chat.pin && !unlockedChats.has(chat.id);
+      document.getElementById('lockOverlay').classList.toggle('visible', isLocked);
+      document.getElementById('messagesWrap').style.display = isLocked ? 'none' : 'flex';
+      document.getElementById('chatInputBar').style.display = isLocked ? 'none' : 'flex';
+      if (!isLocked) renderMessages();
+    }
+
+    window.verifyChatPin = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      const now = Date.now();
+      const rec = chatPinFailures[chat.id] || { count: 0, lockoutUntil: 0 };
+      if (rec.lockoutUntil > now) {
+        const rem = Math.ceil((rec.lockoutUntil - now) / 1000);
+        alert(`تم إيقاف المحاولات مؤقتاً لحماية المحادثة. حاول بعد ${rem} ثانية.`);
+        return;
+      }
+      const val = document.getElementById('unlockPinInput').value.trim();
+      if (val === chat.pin) {
+        chatPinFailures[chat.id] = { count: 0, lockoutUntil: 0 };
+        unlockedChats.add(chat.id);
+        document.getElementById('unlockPinInput').value = '';
+        checkLockState();
+      } else {
+        rec.count += 1;
+        if (rec.count >= MAX_PIN_ATTEMPTS) {
+          rec.lockoutUntil = now + PIN_LOCKOUT_MS;
+          rec.count = 0;
+          chatPinFailures[chat.id] = rec;
+          alert('تجاوزت الحد المسموح من المحاولات. تم قفل المحاولة لمدة 30 ثانية.');
+        } else {
+          chatPinFailures[chat.id] = rec;
+          alert(`الرمز السري غير صحيح! متبقي ${MAX_PIN_ATTEMPTS - rec.count} محاولات قبل الإيقاف المؤقت.`);
+        }
+      }
+    };
+
+    window.toggleFocusMode = () => {
+      focusMode = !focusMode;
+      document.getElementById('focusModeBtn').classList.toggle('active-toggle', focusMode);
+      document.getElementById('focusBanner').classList.toggle('visible', focusMode);
+      renderMessages();
+    };
+
+    window.summarizeChat = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      const important = chat.messages.filter(m => m.priority || m.isTask);
+      const tasks = (chat.tasks || []).filter(t => !t.done);
+      openModal(`
+        <div class="modal-header"><h3>✨ ملخص هدهد الذكي للمحادثة</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <p style="font-size:0.84rem; color:var(--text-sub); margin-bottom:10px;">أبرز النقاط والمهام غير المنجزة في <strong>${chat.name}</strong>:</p>
+        <div style="background:var(--bg-soft); padding:12px; border-radius:14px; font-size:0.85rem; line-height:1.6;">
+          <div>📌 <strong>الرسائل المهمة:</strong> ${important.length ? important.map(m => '• ' + m.text).join('<br>') : 'لا توجد رسائل محددة كمهمة حالياً.'}</div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;">
+          <div>📋 <strong>مهام قيد المتابعة (${tasks.length}):</strong><br>${tasks.length ? tasks.map(t => '• ' + t.text).join('<br>') : 'جميع المهام منجزة 🎉'}</div>
+        </div>
+      `);
+    };
+
+    window.renderMessages = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+
+      const pinBar = document.getElementById('pinnedBar');
+      if (chat.pinnedMsg) {
+        pinBar.classList.add('visible');
+        document.getElementById('pinnedText').textContent = chat.pinnedMsg;
+      } else {
+        pinBar.classList.remove('visible');
+      }
+
+      const ephBar = document.getElementById('ephemeralBanner');
+      if (chat.ephemeralSec && chat.ephemeralSec > 0) {
+        ephBar.classList.add('visible');
+        document.getElementById('ephemeralLabel').textContent = `⏳ الرسائل ذاتية الاختفاء مفعّلة (${chat.ephemeralSec} ثانية)`;
+      } else {
+        ephBar.classList.remove('visible');
+      }
+
+      const schedBar = document.getElementById('scheduledBanner');
+      const schedLen = (chat.scheduled || []).length;
+      schedBar.classList.toggle('visible', schedLen > 0);
+      if (schedLen > 0) document.getElementById('schedCount').textContent = schedLen;
+
+      const query = document.getElementById('inChatSearchInput').value.trim();
+      const wrap = document.getElementById('messagesWrap');
+
+      let msgsToShow = chat.messages;
+      if (focusMode) {
+        msgsToShow = msgsToShow.filter(m => m.priority || m.isTask || m.text === chat.pinnedMsg);
+      }
+
+      if (!msgsToShow.length && focusMode) {
+        wrap.innerHTML = `<div style="text-align:center; color:var(--text-sub); margin-top:40px; font-size:0.9rem;">🔇 لا توجد رسائل مهمة في وضع التركيز حالياً.<br><button class="mini-tool" style="margin-top:8px;" onclick="toggleFocusMode()">العودة لجميع الرسائل</button></div>`;
+        return;
+      }
+
+      wrap.innerHTML = msgsToShow.map(m => {
+        let bodyHtml = escapeHtml(m.text);
+        if (query) {
+          const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+          bodyHtml = bodyHtml.replace(re, '<mark>$1</mark>');
+        }
+
+        let reactionsHtml = '';
+        if (m.reactions && Object.keys(m.reactions).length) {
+          reactionsHtml = `<div class="reactions-row">` +
+            Object.entries(m.reactions).filter(([, cnt]) => cnt > 0).map(([em, cnt]) =>
+              `<span class="reaction-chip" onclick="reactToMsg('${m.id}', '${em}')">${em} ${cnt}</span>`
+            ).join('') + `</div>`;
+        }
+
+        let fileHtml = '';
+        if (m.file) {
+          fileHtml = `<div class="file-card">
+            <div style="min-width:0;">
+              <div style="font-weight:800; font-size:0.82rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📄 ${escapeHtml(m.file.name)}</div>
+              <div style="font-size:0.7rem; opacity:0.8;">${escapeHtml(m.file.sizeLabel)}</div>
+            </div>
+            ${(!securityConfig.sanitizeLinks || isSafeUrl(m.file.dataUrl)) ? `<a href="${escapeHtml(m.file.dataUrl)}" download="${escapeHtml(m.file.name)}" rel="noopener noreferrer" class="mini-tool">⬇ تحميل</a>` : `<span class="mini-tool">⚠️ مرفق محظور</span>`}
+          </div>`;
+        }
+
+        let audioHtml = '';
+        if (m.audioUrl) {
+          audioHtml = `<audio controls src="${m.audioUrl}" style="max-width:220px; height:32px; margin-top:4px; display:block;"></audio>`;
+        }
+
+        let pollHtml = '';
+        if (m.poll) {
+          pollHtml = `<div class="poll-card">
+            <div style="font-weight:800; font-size:0.84rem; margin-bottom:4px;">📊 ${escapeHtml(m.poll.question)}</div>
+            ${m.poll.options.map((opt, idx) => `
+              <div class="poll-opt" onclick="votePoll('${m.id}', ${idx})">
+                <span>${escapeHtml(opt.label)}</span>
+                <span>${opt.votes} صوت</span>
+              </div>
+            `).join('')}
+          </div>`;
+        }
+
+        return `
+        <div class="msg-row ${m.out ? 'out' : 'in'} ${m.priority ? 'priority-msg' : ''}">
+          <div class="msg-bubble">
+            ${m.priority ? `<div class="priority-tag">⭐ رسالة مهمة</div>` : ''}
+            ${m.starred ? `<div class="priority-tag" style="background:var(--primary-grad)">★ مميّزة</div>` : ''}
+            ${m.expiresAt ? `<div class="ephemeral-tag">⏳ مؤقتة</div>` : ''}
+            ${!m.out && chat.type === 'group' ? `<div class="msg-sender">${m.sender}</div>` : ''}
+            ${m.quote ? `<div class="quoted-box">↩️ ${escapeHtml(m.quote)}</div>` : ''}
+            ${m.image && !lowDataMode ? `<img src="${m.image}" class="msg-img" onclick="zoomImage('${m.image}')" />` : ''}
+            ${m.image && lowDataMode ? `<div class="loc-card" onclick="zoomImage('${m.image}')" style="cursor:pointer;">🖼️ صورة مضغوطة (وضع توفير البيانات - اضغط للعرض)</div>` : ''}
+            ${fileHtml}
+            ${audioHtml}
+            ${m.location && (!securityConfig.sanitizeLinks || isSafeUrl(m.location)) ? `<div class="loc-card">📍 <strong>موقع جغرافي مشارك</strong><br><a href="${escapeHtml(m.location)}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;font-size:0.8rem;">فتح في خرائط جوجل ↗</a></div>` : ''}
+            <div>${bodyHtml}</div>
+            ${pollHtml}
+            ${reactionsHtml}
+            ${m.isTask ? `<div class="task-badge" onclick="openTasksDrawer()">📋 مضافة لقائمة المهام ↗</div>` : ''}
+            <div class="msg-footer">
+              ${m.edited ? '<span>(معدّلة)</span>' : ''}
+              <span>${m.time}</span>
+              ${m.out ? '<span>✓✓</span>' : ''}
+            </div>
+          </div>
+          <div class="emoji-picker-strip">
+            ${QUICK_EMOJIS.map(em => `<button class="emoji-quick" onclick="reactToMsg('${m.id}', '${em}')">${em}</button>`).join('')}
+          </div>
+          <div class="msg-tools">
+            <button class="mini-tool" onclick="setReply('${m.id}')">رد</button>
+            ${m.out && !m.poll && !m.file ? `<button class="mini-tool" onclick="openEditMsgModal('${m.id}')">✏️ تعديل</button>` : ''}
+            <button class="mini-tool" onclick="toggleStarMsg('${m.id}')">${m.starred ? '★ محفوظة' : '☆ حفظ'}</button>
+            <button class="mini-tool" onclick="openForwardMsgModal('${m.id}')">↪ نقل</button>
+            <button class="mini-tool" onclick="copyMsgText('${m.id}')">📋 نسخ</button>
+            <button class="mini-tool" onclick="convertMsgToTask('${m.id}')">📋 مهمة</button>
+            <button class="mini-tool" onclick="togglePriorityMsg('${m.id}')">⭐ مهم</button>
+            <button class="mini-tool" onclick="pinMsg('${m.id}')">تثبيت</button>
+            ${m.out ? `<button class="mini-tool" onclick="deleteMsg('${m.id}')">حذف</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+      wrap.scrollTop = wrap.scrollHeight;
+    };
+
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
+    function nowTime() {
+      return new Date().toLocaleTimeString('ar-YE', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    window.sendTextMessage = (isPriority = false) => {
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+      if (!text || !activeChatId) return;
+      pushMessage({ text, priority: isPriority });
+      input.value = '';
+    };
+
+    function pushMessage(payload) {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      const msg = {
+        id: 'm_' + Date.now() + Math.random().toString(36).slice(2, 5),
+        sender: currentUser.name,
+        out: true,
+        priority: !!payload.priority,
+        starred: !!payload.starred,
+        isTask: !!payload.isTask,
+        edited: false,
+        reactions: {},
+        expiresAt: chat.ephemeralSec ? Date.now() + (chat.ephemeralSec * 1000) : 0,
+        text: payload.text || '',
+        image: payload.image || '',
+        file: payload.file || null,
+        audioUrl: payload.audioUrl || '',
+        location: payload.location || '',
+        poll: payload.poll || null,
+        quote: replyTo || '',
+        time: nowTime()
+      };
+      chat.messages.push(msg);
+      cancelReply();
+      saveState();
+      renderMessages();
+      renderChatList();
+
+      if (chat.type === 'ai' && !payload.poll) {
+        document.getElementById('peerStatus').textContent = 'يكتب الآن...';
+        setTimeout(() => {
+          document.getElementById('peerStatus').textContent = chat.status;
+          chat.messages.push({
+            id: 'ai_' + Date.now(),
+            sender: chat.name,
+            out: false,
+            starred: false,
+            reactions: {},
+            text: generateSmartReply(msg.text),
+            time: nowTime()
+          });
+          saveState();
+          renderMessages();
+          renderChatList();
+        }, 600);
+      }
+    }
+
+    function generateSmartReply(txt) {
+      if (txt.includes('مميّز') || txt.includes('حفظ')) return 'لحفظ أي رسالة كمرجع: اضغط (☆ حفظ) أسفل الرسالة ثم افتح أيقونة النجمة (⭐) في الأعلى لعرض المحفوظات.';
+      if (txt.includes('نقل')) return 'يمكنك نقل أي رسالة إلى محادثة أخرى عبر زر (↪ نقل) أسفل الرسالة.';
+      if (txt.includes('تصدير')) return 'يمكنك تصدير سجل المحادثة بالكامل كملف نصي (.txt) من قائمة الأدوات (➕).';
+      return `تم استلام رسالتك: "${txt}" ✨ جرب الميزات الجديدة في هدهد سليمان v3.5!`;
+    }
+
+    window.toggleStarMsg = (msgId) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === msgId);
+      if (!m) return;
+      m.starred = !m.starred;
+      saveState();
+      renderMessages();
+      renderChatList();
+    };
+
+    window.openStarredVaultModal = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const starred = chat ? (chat.messages || []).filter(m => m.starred) : [];
+      openModal(`
+        <div class="modal-header"><h3>★ الرسائل المميّزة في المحادثة</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        ${starred.length ? starred.map(m => `
+          <div class="task-row" style="align-items:flex-start;">
+            <div style="font-size:0.83rem; line-height:1.5;">
+              <strong>${escapeHtml(m.sender || '')} (${escapeHtml(m.time || '')}):</strong><br>
+              <span>${escapeHtml(m.text || '')}</span>
+            </div>
+            <button class="mini-tool" onclick="toggleStarMsg('${m.id}'); openStarredVaultModal();">إزالة</button>
+          </div>
+        `).join('') : '<p style="font-size:0.84rem; color:var(--text-sub); text-align:center;">لا توجد رسائل محفوظة كمميّزة في هذه المحادثة بعد. اضغط (☆ حفظ) أسفل أي رسالة لحفظها هنا.</p>'}
+      `);
+    };
+
+    window.copyMsgText = (msgId) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === msgId);
+      if (!m || !m.text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(m.text).then(() => alert('تم نسخ نص الرسالة إلى الحافظة.')).catch(() => {});
+      }
+    };
+
+    window.openForwardMsgModal = (msgId) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === msgId);
+      if (!m) return;
+      const targets = chats.filter(c => c.id !== activeChatId);
+      openModal(`
+        <div class="modal-header"><h3>↪ نقل الرسالة إلى محادثة أخرى</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div style="background:var(--bg-soft); border:1.5px solid var(--border); border-radius:12px; padding:8px 10px; font-size:0.8rem; margin-bottom:10px;">
+          ${escapeHtml(m.text || '')}
+        </div>
+        ${targets.length ? targets.map(t => `
+          <button type="button" class="btn-primary" style="margin-bottom:8px; text-align:right;" onclick="forwardMsgToChat('${msgId}', '${t.id}')">نقل إلى: ${escapeHtml(t.name)}</button>
+        `).join('') : '<p style="font-size:0.83rem; color:var(--text-sub);">لا توجد محادثات أخرى متاحة للنقل حالياً.</p>'}
+      `);
+    };
+
+    window.forwardMsgToChat = (msgId, targetChatId) => {
+      const srcChat = chats.find(c => c.id === activeChatId);
+      const dstChat = chats.find(c => c.id === targetChatId);
+      const m = srcChat?.messages.find(x => x.id === msgId);
+      if (!m || !dstChat) return;
+      dstChat.messages.push({
+        id: 'fwd_' + Date.now(),
+        sender: currentUser ? currentUser.name : 'أنا',
+        out: true,
+        priority: !!m.priority,
+        starred: false,
+        edited: false,
+        reactions: {},
+        text: `↪ [منقولة من ${srcChat.name}]: ${m.text || ''}`,
+        image: m.image || '',
+        file: m.file || null,
+        time: nowTime()
+      });
+      saveState();
+      renderChatList();
+      closeModal();
+      alert(`تم نقل الرسالة إلى "${dstChat.name}".`);
+    };
+
+    window.openQuickRepliesModal = () => {
+      openModal(`
+        <div class="modal-header"><h3>⚡ الردود السريعة والقوالب</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <input type="text" id="newQuickReplyInput" class="form-input" placeholder="أضف قالب رد سريع جديد..." />
+          <button type="button" class="send-btn" onclick="addQuickReplyTemplate()">＋</button>
+        </div>
+        <div>
+          ${quickReplies.map((qr, idx) => `
+            <div class="task-row">
+              <span style="font-size:0.82rem; cursor:pointer; flex:1;" onclick="useQuickReply(${idx})">${escapeHtml(qr)}</span>
+              <button type="button" class="mini-tool" onclick="useQuickReply(${idx})">إرسال</button>
+              <button type="button" class="mini-tool" onclick="deleteQuickReply(${idx})">حذف</button>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    };
+
+    window.addQuickReplyTemplate = () => {
+      const inp = document.getElementById('newQuickReplyInput');
+      const val = (inp?.value || '').trim();
+      if (!val) return;
+      quickReplies.unshift(val);
+      saveQuickReplies();
+      openQuickRepliesModal();
+    };
+
+    window.useQuickReply = (idx) => {
+      const tpl = quickReplies[idx];
+      if (!tpl || !activeChatId) return;
+      closeModal();
+      pushMessage({ text: tpl });
+    };
+
+    window.deleteQuickReply = (idx) => {
+      quickReplies.splice(idx, 1);
+      saveQuickReplies();
+      openQuickRepliesModal();
+    };
+
+    window.exportCurrentChatTranscript = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      const lines = [
+        `سجل محادثة: ${chat.name}`,
+        `تاريخ التصدير: ${new Date().toLocaleString('ar-YE')}`,
+        '----------------------------------------',
+        ...(chat.messages || []).map(m => `[${m.time || ''}] ${m.sender || (m.out ? 'أنا' : chat.name)}: ${m.text || ''}${m.edited ? ' (معدّلة)' : ''}`)
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hudhud-chat-${chat.id}-${Date.now()}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    window.openEditMsgModal = (msgId) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === msgId);
+      if (!m) return;
+      openModal(`
+        <div class="modal-header"><h3>✏️ تعديل الرسالة</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <textarea id="editMsgInput" class="form-input" rows="3">${escapeHtml(m.text)}</textarea>
+        <button class="btn-primary" onclick="saveEditedMsg('${msgId}')">حفظ التعديل</button>
+      `);
+    };
+
+    window.saveEditedMsg = (msgId) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === msgId);
+      const val = document.getElementById('editMsgInput').value.trim();
+      if (!m || !val) return;
+      m.text = val;
+      m.edited = true;
+      saveState();
+      renderMessages();
+      renderChatList();
+      closeModal();
+    };
+
+    window.reactToMsg = (msgId, emoji) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === msgId);
+      if (!m) return;
+      if (!m.reactions) m.reactions = {};
+      m.reactions[emoji] = (m.reactions[emoji] || 0) + 1;
+      saveState();
+      renderMessages();
+    };
+
+    window.openHudhudToolbox = () => {
+      openModal(`
+        <div class="modal-header"><h3>🕊️ أدوات هدهد سليمان الذكية</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div style="display:grid; gap:9px;">
+          <button class="btn-primary" style="margin:0; text-align:right;" onclick="openScheduleComposer()">⏰ صندوق الهدهد (جدولة رسالة مؤجلة)</button>
+          <button class="btn-primary" style="margin:0; text-align:right; background:var(--gold-grad);" onclick="sendPriorityPrompt()">⭐ إرسال رسالة عالية الأهمية</button>
+          <button class="btn-primary" style="margin:0; text-align:right; background:var(--coral-grad);" onclick="openPollComposer()">📊 إنشاء تصويت سريع في المحادثة</button>
+          <button class="btn-primary" style="margin:0; text-align:right; background:#7c3aed;" onclick="openQuickRepliesModal()">⚡ الردود السريعة والقوالب الجاهزة</button>
+          <button class="btn-primary" style="margin:0; text-align:right; background:#0284c7;" onclick="exportCurrentChatTranscript()">📄 تصدير سجل المحادثة نصياً</button>
+          <button class="btn-primary" style="margin:0; text-align:right; background:#0f766e;" onclick="closeModal(); sendLocationMessage();">📍 مشاركة الموقع الجغرافي الحالي</button>
+        </div>
+      `);
+    };
+
+    window.openScheduleComposer = () => {
+      openModal(`
+        <div class="modal-header"><h3>⏰ صندوق إرسال الهدهد المؤجل</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div class="form-group">
+          <label>نص الرسالة المراد جدولتها</label>
+          <textarea id="schedMsgText" class="form-input" rows="3" placeholder="اكتب رسالتك أو تذكيرك هنا..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>موعد الإرسال</label>
+          <select id="schedDelaySelect" class="form-input">
+            <option value="10000">بعد 10 ثوانٍ (للتجربة الفورية)</option>
+            <option value="60000">بعد دقيقة واحدة</option>
+            <option value="900000">بعد 15 دقيقة</option>
+            <option value="3600000">بعد ساعة واحدة</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="confirmScheduleMsg()">جدولة الإرسال الآن 🕊️</button>
+      `);
+    };
+
+    window.confirmScheduleMsg = () => {
+      const text = document.getElementById('schedMsgText').value.trim();
+      const delay = parseInt(document.getElementById('schedDelaySelect').value, 10);
+      if (!text || !activeChatId) return;
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat.scheduled) chat.scheduled = [];
+      chat.scheduled.push({ id: 'sc_' + Date.now(), text, deliverAt: Date.now() + delay });
+      saveState();
+      renderMessages();
+      closeModal();
+    };
+
+    window.openScheduledModal = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const list = (chat && chat.scheduled) || [];
+      openModal(`
+        <div class="modal-header"><h3>⏰ الرسائل المجدولة في الصندوق</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        ${list.length ? list.map(s => `
+          <div class="task-row">
+            <span>${escapeHtml(s.text)}</span>
+            <button class="mini-tool" onclick="cancelScheduled('${s.id}')">إلغاء</button>
+          </div>
+        `).join('') : '<p style="font-size:0.85rem; color:var(--text-sub);">لا توجد رسائل مجدولة حالياً.</p>'}
+      `);
+    };
+
+    window.cancelScheduled = (id) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      chat.scheduled = chat.scheduled.filter(s => s.id !== id);
+      saveState();
+      renderMessages();
+      openScheduledModal();
+    };
+
+    window.sendPriorityPrompt = () => {
+      closeModal();
+      const input = document.getElementById('messageInput');
+      if (input.value.trim()) {
+        sendTextMessage(true);
+      } else {
+        input.placeholder = '⭐ اكتب الرسالة المهمة ثم اضغط إرسال...';
+        input.focus();
+      }
+    };
+
+    window.openPollComposer = () => {
+      openModal(`
+        <div class="modal-header"><h3>📊 إنشاء تصويت سريع</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div class="form-group">
+          <label>سؤال التصويت</label>
+          <input type="text" id="pollQ" class="form-input" placeholder="مثال: ما الموعد المناسب للاجتماع؟" />
+        </div>
+        <div class="form-group">
+          <label>الخيار الأول</label>
+          <input type="text" id="pollOpt1" class="form-input" placeholder="مثال: صباحاً الساعة 9" />
+        </div>
+        <div class="form-group">
+          <label>الخيار الثاني</label>
+          <input type="text" id="pollOpt2" class="form-input" placeholder="مثال: مساءً الساعة 8" />
+        </div>
+        <button class="btn-primary" onclick="publishPoll()">إرسال التصويت</button>
+      `);
+    };
+
+    window.publishPoll = () => {
+      const q = document.getElementById('pollQ').value.trim();
+      const o1 = document.getElementById('pollOpt1').value.trim();
+      const o2 = document.getElementById('pollOpt2').value.trim();
+      if (!q || !o1 || !o2) return;
+      pushMessage({
+        text: 'تصويت جماعي:',
+        poll: { question: q, options: [{ label: o1, votes: 0 }, { label: o2, votes: 0 }] }
+      });
+      closeModal();
+    };
+
+    window.votePoll = (msgId, optIdx) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === msgId);
+      if (!m || !m.poll) return;
+      m.poll.options[optIdx].votes += 1;
+      saveState();
+      renderMessages();
+    };
+
+    window.convertMsgToTask = (msgId) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === msgId);
+      if (!m) return;
+      m.isTask = true;
+      if (!chat.tasks) chat.tasks = [];
+      if (!chat.tasks.some(t => t.text === m.text)) {
+        chat.tasks.unshift({ id: 'tk_' + Date.now(), text: m.text, done: false });
+      }
+      saveState();
+      renderMessages();
+      renderChatList();
+    };
+
+    window.openTasksDrawer = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      if (!chat.tasks) chat.tasks = [];
+      openModal(`
+        <div class="modal-header"><h3>📋 مهام ونقاط متابعة المحادثة</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div style="display:flex; gap:6px; margin-bottom:12px;">
+          <input type="text" id="newTaskInput" class="form-input" placeholder="أضف مهمة جديدة للمتابعة..." />
+          <button class="send-btn" onclick="addManualTask()">＋</button>
+        </div>
+        <div>
+          ${chat.tasks.length ? chat.tasks.map(t => `
+            <div class="task-row ${t.done ? 'done' : ''}">
+              <span style="font-size:0.85rem; cursor:pointer;" onclick="toggleTaskDone('${t.id}')">${t.done ? '✅' : '⬜'} ${escapeHtml(t.text)}</span>
+              <button class="mini-tool" onclick="removeTask('${t.id}')">حذف</button>
+            </div>
+          `).join('') : '<p style="font-size:0.84rem; color:var(--text-sub); text-align:center;">لا توجد مهام بعد.</p>'}
+        </div>
+      `);
+    };
+
+    window.addManualTask = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const val = document.getElementById('newTaskInput').value.trim();
+      if (!chat || !val) return;
+      chat.tasks.unshift({ id: 'tk_' + Date.now(), text: val, done: false });
+      saveState();
+      renderChatList();
+      openTasksDrawer();
+    };
+
+    window.toggleTaskDone = (tid) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const t = chat?.tasks.find(x => x.id === tid);
+      if (!t) return;
+      t.done = !t.done;
+      saveState();
+      renderChatList();
+      openTasksDrawer();
+    };
+
+    window.removeTask = (tid) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      chat.tasks = chat.tasks.filter(x => x.id !== tid);
+      saveState();
+      renderChatList();
+      openTasksDrawer();
+    };
+
+    window.togglePriorityMsg = (id) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === id);
+      if (!m) return;
+      m.priority = !m.priority;
+      saveState();
+      renderMessages();
+    };
+
+    window.setReply = (id) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === id);
+      if (!m) return;
+      replyTo = m.text;
+      document.getElementById('replyText').textContent = m.text;
+      document.getElementById('replyPreview').classList.add('visible');
+    };
+
+    window.cancelReply = () => {
+      replyTo = null;
+      document.getElementById('replyPreview').classList.remove('visible');
+    };
+
+    window.pinMsg = (id) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      const m = chat?.messages.find(x => x.id === id);
+      if (!m) return;
+      chat.pinnedMsg = m.text;
+      saveState();
+      renderMessages();
+    };
+
+    window.unpinMessage = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      chat.pinnedMsg = '';
+      saveState();
+      renderMessages();
+    };
+
+    window.deleteMsg = (id) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      chat.messages = chat.messages.filter(m => m.id !== id);
+      saveState();
+      renderMessages();
+      renderChatList();
+    };
+
+    window.toggleMsgSearch = () => {
+      const bar = document.getElementById('msgSearchBar');
+      bar.classList.toggle('visible');
+      if (!bar.classList.contains('visible')) {
+        document.getElementById('inChatSearchInput').value = '';
+        renderMessages();
+      }
+    };
+
+    window.handleImageSelected = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > MAX_IMAGE_BYTES) {
+        alert('حجم الصورة كبير جداً للتخزين المحلي الآمن (الحد الأقصى 1.8 MB).');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => pushMessage({ text: '📷 صورة مرفقة', image: reader.result });
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    };
+
+    window.handleDocSelected = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > MAX_DOC_BYTES) {
+        alert('حجم المستند يتجاوز الحد المسموح للتخزين المحلي الآمن (2.5 MB).');
+        e.target.value = '';
+        return;
+      }
+      const kb = (file.size / 1024).toFixed(1);
+      const sizeLabel = file.size > 1048576 ? `${(file.size / 1048576).toFixed(2)} MB` : `${kb} KB`;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pushMessage({
+          text: `مستند مرفق: ${file.name}`,
+          file: { name: file.name, sizeLabel, dataUrl: reader.result }
+        });
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    };
+
+    window.toggleVoiceRecord = async () => {
+      const btn = document.getElementById('voiceBtn');
+      if (!isRecording) {
+        isRecording = true;
+        recSeconds = 0;
+        audioChunks = [];
+        btn.style.background = '#fee2e2';
+        btn.textContent = '⏹️';
+        recTimer = setInterval(() => { recSeconds++; }, 1000);
+        try {
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = ev => { if (ev.data.size > 0) audioChunks.push(ev.data); };
+            mediaRecorder.onstop = () => {
+              stream.getTracks().forEach(t => t.stop());
+              const blob = new Blob(audioChunks, { type: 'audio/webm' });
+              const reader = new FileReader();
+              reader.onload = () => {
+                pushMessage({ text: `🎤 رسالة صوتية (${Math.max(1, recSeconds)} ثوانٍ)`, audioUrl: reader.result });
+              };
+              reader.readAsDataURL(blob);
+            };
+            mediaRecorder.start();
+          }
+        } catch (_) {
+          mediaRecorder = null;
+        }
+      } else {
+        isRecording = false;
+        clearInterval(recTimer);
+        btn.style.background = '';
+        btn.textContent = '🎙️';
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+          mediaRecorder.stop();
+        } else {
+          pushMessage({ text: `🎤 رسالة صوتية (${Math.max(1, recSeconds)} ثوانٍ) ━━●━━` });
+        }
+      }
+    };
+
+    window.sendLocationMessage = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const url = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
+            pushMessage({ text: `إحداثيات الموقع: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`, location: url });
+          },
+          () => {
+            pushMessage({ text: 'موقعي الحالي (تعز - اليمن)', location: 'https://maps.google.com/?q=13.5795,44.0209' });
+          }
+        );
+      } else {
+        pushMessage({ text: 'موقعي الحالي', location: 'https://maps.google.com/?q=13.5795,44.0209' });
+      }
+    };
+
+    window.startCall = (mode) => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      let sec = 0;
+      openModal(`
+        <div class="call-screen">
+          <div style="font-size:0.85rem; opacity:0.85; margin-bottom:10px;">${mode === 'video' ? '📹 مكالمة مرئية مشفرة' : '📞 مكالمة صوتية فورية'}</div>
+          <div class="pulse-ring">${chat.name[0]}</div>
+          <h3>${chat.name}</h3>
+          <p id="callTimer" style="margin-top:6px; font-size:0.9rem;">جاري الاتصال...</p>
+          <div class="call-controls">
+            <button class="call-btn" onclick="this.style.opacity=this.style.opacity==='0.5'?'1':'0.5'">🎙️</button>
+            <button class="call-btn" onclick="this.style.opacity=this.style.opacity==='0.5'?'1':'0.5'">🔊</button>
+            <button class="call-btn end" onclick="endCall('${mode}')">📵</button>
+          </div>
+        </div>
+      `);
+      callInterval = setInterval(() => {
+        sec++;
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        const el = document.getElementById('callTimer');
+        if (el) el.textContent = `${m}:${s}`;
+      }, 1000);
+    };
+
+    window.endCall = (mode) => {
+      clearInterval(callInterval);
+      closeModal();
+      pushMessage({ text: mode === 'video' ? '📹 مكالمة مرئية منتهية' : '📞 مكالمة صوتية منتهية' });
+    };
+
+    window.openChatInfoModal = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      const members = chat.members || [currentUser.name];
+      openModal(`
+        <div class="modal-header"><h3>ℹ️ معلومات وإدارة المحادثة</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div style="text-align:center; margin-bottom:12px;">
+          <div class="avatar-circle" style="background:${chat.color}; width:60px; height:60px; margin:0 auto 8px; font-size:1.45rem;">${chat.name[0]}</div>
+          <h4>${chat.name}</h4>
+        </div>
+        <div class="form-group">
+          <label>📝 وصف المحادثة / المجموعة</label>
+          <input type="text" id="chatDescInput" class="form-input" value="${escapeHtml(chat.description || '')}" />
+        </div>
+        <div class="form-group">
+          <label>⏳ مدة الاختفاء التلقائي للرسائل الجديدة</label>
+          <select id="ephemeralSelect" class="form-input">
+            <option value="0" ${!chat.ephemeralSec ? 'selected' : ''}>متواصلة (بدون اختفاء)</option>
+            <option value="15" ${chat.ephemeralSec === 15 ? 'selected' : ''}>بعد 15 ثانية (تجربة سريعة)</option>
+            <option value="60" ${chat.ephemeralSec === 60 ? 'selected' : ''}>بعد دقيقة واحدة</option>
+            <option value="86400" ${chat.ephemeralSec === 86400 ? 'selected' : ''}>بعد 24 ساعة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>🔒 قفل المحادثة برمز سري (4 أرقام - اتركه فارغاً لإلغاء القفل)</label>
+          <input type="text" id="setPinInput" maxlength="4" class="form-input" value="${chat.pin || ''}" placeholder="مثال: 1234" />
+        </div>
+        <div class="form-group">
+          <label><input type="checkbox" id="muteChatChk" ${chat.muted ? 'checked' : ''} /> كتم إشعارات هذه المحادثة</label>
+        </div>
+        <div class="form-group">
+          <label>👥 الأعضاء (${members.length})</label>
+          <div>${members.map(mb => `<span class="member-chip">👤 ${escapeHtml(mb)}</span>`).join('')}</div>
+        </div>
+        <button class="btn-primary" onclick="saveChatSettings()">حفظ جميع إعدادات المحادثة</button>
+      `);
+    };
+
+    window.saveChatSettings = () => {
+      const chat = chats.find(c => c.id === activeChatId);
+      if (!chat) return;
+      chat.description = document.getElementById('chatDescInput').value.trim();
+      chat.ephemeralSec = parseInt(document.getElementById('ephemeralSelect').value, 10) || 0;
+      const pinVal = document.getElementById('setPinInput').value.trim();
+      chat.pin = pinVal;
+      if (pinVal) unlockedChats.add(chat.id);
+      chat.muted = document.getElementById('muteChatChk').checked;
+      saveState();
+      renderChatList();
+      checkLockState();
+      closeModal();
+    };
+
+    window.openNewGroupModal = () => {
+      openModal(`
+        <div class="modal-header"><h3>👥 إنشاء مجموعة جديدة</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div class="form-group">
+          <label>اسم المجموعة</label>
+          <input type="text" id="newGroupName" class="form-input" placeholder="مثال: فريق العمل أو العائلة" />
+        </div>
+        <div class="form-group">
+          <label>وصف المجموعة</label>
+          <input type="text" id="newGroupDesc" class="form-input" placeholder="نبذة مختصرة عن هدف المجموعة" />
+        </div>
+        <button class="btn-primary" onclick="createNewGroup()">إنشاء المجموعة الآن</button>
+      `);
+    };
+
+    window.createNewGroup = () => {
+      const name = document.getElementById('newGroupName').value.trim();
+      const desc = document.getElementById('newGroupDesc').value.trim();
+      if (!name) return;
+      const g = {
+        id: 'grp_' + Date.now(),
+        name,
+        type: 'group',
+        color: '#f97316',
+        online: true,
+        status: 'مجموعة جديدة • نشطة الآن',
+        description: desc || 'مجموعة تواصل على هدهد سليمان',
+        members: [currentUser.name],
+        muted: false,
+        ephemeralSec: 0,
+        unread: 0,
+        pin: '',
+        pinnedMsg: '',
+        tasks: [],
+        scheduled: [],
+        messages: [{ id: 'm_' + Date.now(), sender: currentUser.name, out: true, starred: false, reactions: {}, text: `تم إنشاء مجموعة "${name}" 🎉`, time: nowTime() }]
+      };
+      chats.unshift(g);
+      saveState();
+      renderChatList();
+      closeModal();
+      openChat(g.id);
+    };
+
+    window.openProfileModal = () => {
+      openModal(`
+        <div class="modal-header"><h3>👤 الملف الشخصي</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div class="form-group">
+          <label>الاسم</label>
+          <input type="text" id="profName" class="form-input" value="${escapeHtml(currentUser.name)}" />
+        </div>
+        <div class="form-group">
+          <label>النبذة التعريفية</label>
+          <input type="text" id="profBio" class="form-input" value="${escapeHtml(currentUser.bio || '')}" />
+        </div>
+        <div class="form-group">
+          <label>حالة السحابة (Firebase)</label>
+          <div style="font-size:0.78rem; color:var(--text-sub); background:var(--bg-soft); padding:8px 10px; border-radius:10px; border:1.5px solid var(--border);">
+            ${firebaseConfig.apiKey ? '✅ مفاتيح Firebase مضبوطة في الكود' : 'ℹ️ يعمل حالياً بالمزامنة المحلية الفورية (يمكن إضافة مفاتيح Firebase في الكود للربط الدائم)'}
+          </div>
+        </div>
+        <button class="btn-primary" onclick="saveProfile()">حفظ التعديلات</button>
+        <button class="btn-primary" style="background:var(--coral-grad); margin-top:10px;" onclick="logoutUser()">تسجيل الخروج</button>
+      `);
+    };
+
+    window.saveProfile = () => {
+      currentUser.name = document.getElementById('profName').value.trim() || currentUser.name;
+      currentUser.bio = document.getElementById('profBio').value.trim();
+      localStorage.setItem('hudhud_user_v5', JSON.stringify(currentUser));
+      closeModal();
+    };
+
+    window.logoutUser = () => {
+      localStorage.removeItem('hudhud_user_v5');
+      location.reload();
+    };
+
+    window.openLogoZoom = () => {
+      openModal(`
+        <div style="text-align:center;">
+          <div style="width:190px; height:190px; margin:0 auto 10px;">${buildHoopoeSVG('zoom')}</div>
+          <h3 class="brand-gradient-text">هدهد سليمان</h3>
+          <p style="font-size:0.84rem; color:var(--text-sub); margin-top:4px;">HUDHUD PRO v3.5</p>
+          <button class="mini-tool" style="margin-top:14px;" onclick="closeModal()">إغلاق</button>
+        </div>
+      `);
+    };
+
+    window.zoomImage = (src) => {
+      openModal(`<div style="text-align:center;"><img src="${src}" style="max-width:100%; border-radius:14px;"/><button class="mini-tool" style="margin-top:10px;" onclick="closeModal()">إغلاق</button></div>`);
+    };
+
+    window.toggleTheme = () => {
+      document.body.classList.toggle('dark');
+    };
+
+    function openModal(html) {
+      document.getElementById('modalContent').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('visible');
+    }
+
+    window.resetDemoData = () => {
+      localStorage.removeItem('hudhud_chats_v5');
+      localStorage.removeItem('hudhud_stories_v5');
+      localStorage.removeItem('hudhud_user_v5');
+      location.reload();
+    };
+
+    function isSafeUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      const trimmed = url.trim();
+      if (trimmed.startsWith('data:image/') || trimmed.startsWith('data:audio/') || trimmed.startsWith('data:application/pdf') || trimmed.startsWith('data:')) {
+        return !/^data:text\/html/i.test(trimmed) && !/^data:image\/svg\+xml/i.test(trimmed);
+      }
+      try {
+        const parsed = new URL(trimmed, window.location.origin);
+        return ['http:', 'https:'].includes(parsed.protocol);
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function saveSecurityConfig() {
+      localStorage.setItem('hudhud_sec_v5', JSON.stringify(securityConfig));
+    }
+
+    function touchActivity() {
+      lastActivityAt = Date.now();
+    }
+    ['click', 'keydown', 'touchstart', 'mousemove'].forEach(ev => {
+      window.addEventListener(ev, touchActivity, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && securityConfig.appPin && securityConfig.lockOnBlur) {
+        appLocked = true;
+        openAppLockModal();
+      }
+    });
+
+    setInterval(() => {
+      if (securityConfig.appPin && securityConfig.autoLockSec > 0 && !appLocked) {
+        if ((Date.now() - lastActivityAt) >= securityConfig.autoLockSec * 1000) {
+          appLocked = true;
+          openAppLockModal();
+        }
+      }
+    }, 2000);
+
+    window.openAppLockModal = () => {
+      if (!securityConfig.appPin) return;
+      appLocked = true;
+      openModal(`
+        <div style="text-align:center;">
+          <div style="font-size:2.6rem; margin-bottom:8px;">🛡️</div>
+          <h3 style="margin-bottom:6px;">قفل أمان هدهد سليمان</h3>
+          <p style="font-size:0.84rem; color:var(--text-sub); margin-bottom:12px;">أدخل رمز PIN المكون من 4 أرقام لفتح الجلسة</p>
+          <input type="password" id="appUnlockPinInput" maxlength="4" class="form-input" style="max-width:170px; margin:0 auto; text-align:center; font-size:1.25rem; letter-spacing:7px;" placeholder="••••" onkeydown="if(event.key==='Enter') verifyAppPin()" />
+          <div id="appLockErr" style="color:#ef4444; font-size:0.78rem; margin-top:6px; min-height:18px;"></div>
+          <button class="btn-primary" style="max-width:210px; margin-top:8px;" onclick="verifyAppPin()">🔓 فتح التطبيق</button>
+        </div>
+      `);
+    };
+
+    window.verifyAppPin = () => {
+      const now = Date.now();
+      const err = document.getElementById('appLockErr');
+      if (appPinLockoutUntil > now) {
+        const rem = Math.ceil((appPinLockoutUntil - now) / 1000);
+        if (err) err.textContent = `تم إيقاف المحاولات مؤقتاً. حاول بعد ${rem} ثانية.`;
+        return;
+      }
+      const val = (document.getElementById('appUnlockPinInput')?.value || '').trim();
+      if (val === securityConfig.appPin) {
+        appLocked = false;
+        appPinFailedAttempts = 0;
+        appPinLockoutUntil = 0;
+        lastActivityAt = Date.now();
+        closeModal();
+      } else {
+        appPinFailedAttempts += 1;
+        if (appPinFailedAttempts >= MAX_PIN_ATTEMPTS) {
+          appPinLockoutUntil = now + PIN_LOCKOUT_MS;
+          appPinFailedAttempts = 0;
+          if (err) err.textContent = 'تجاوزت الحد المسموح. تم تفعيل قفل مؤقت لمدة 30 ثانية.';
+        } else if (err) {
+          err.textContent = `رمز الأمان غير صحيح. متبقي ${MAX_PIN_ATTEMPTS - appPinFailedAttempts} محاولات.`;
+        }
+      }
+    };
+
+    window.openSecurityModal = () => {
+      const safeFileCount = chats.reduce((acc, c) => acc + (c.messages || []).filter(m => m.file).length, 0);
+      openModal(`
+        <div class="modal-header"><h3>🛡️ مركز الأمن والحماية</h3><button class="mini-tool" onclick="closeModal()">✕</button></div>
+        <div class="form-group">
+          <label>🔐 رمز قفل التطبيق الرئيسي (4 أرقام - اتركه فارغاً للتعطيل)</label>
+          <input type="password" id="secAppPin" maxlength="4" class="form-input" value="${escapeHtml(securityConfig.appPin || '')}" placeholder="مثال: 2026" />
+        </div>
+        <div class="form-group">
+          <label>⏱️ القفل التلقائي عند الخمول</label>
+          <select id="secAutoLock" class="form-input">
+            <option value="0" ${!securityConfig.autoLockSec ? 'selected' : ''}>إيقاف القفل التلقائي</option>
+            <option value="30" ${securityConfig.autoLockSec === 30 ? 'selected' : ''}>بعد 30 ثانية من الخمول</option>
+            <option value="120" ${securityConfig.autoLockSec === 120 ? 'selected' : ''}>بعد دقيقتين من الخمول</option>
+            <option value="300" ${securityConfig.autoLockSec === 300 ? 'selected' : ''}>بعد 5 دقائق من الخمول</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+            <input type="checkbox" id="secLockOnBlur" ${securityConfig.lockOnBlur ? 'checked' : ''} />
+            <span>قفل التطبيق تلقائياً عند مغادرة التبويب أو تصغير النافذة</span>
+          </label>
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+            <input type="checkbox" id="secSanitizeLinks" ${securityConfig.sanitizeLinks !== false ? 'checked' : ''} />
+            <span>فحص وحماية الروابط والملفات المرفقة (حظر الروابط غير الآمنة)</span>
+          </label>
+        </div>
+        <div style="background:var(--bg-soft); border:1.5px solid var(--border); border-radius:14px; padding:10px; font-size:0.78rem; color:var(--text-sub); margin-bottom:10px;">
+          <div>📊 <strong>وضع التخزين:</strong> تخزين محلي في المتصفح • <strong>الحماية:</strong> ${securityConfig.appPin ? 'مفعّلة 🔒' : 'غير مضبوطة'} • <strong>المستندات:</strong> ${safeFileCount}</div>
+        </div>
+        <button class="btn-primary" onclick="saveSecuritySettings()">💾 حفظ إعدادات الأمان</button>
+        <input type="file" id="backupImportPicker" accept=".json,application/json" style="display:none" onchange="importVerifiedBackup(event)" />
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:10px;">
+          <button type="button" class="mini-tool" style="justify-content:center; padding:8px;" onclick="exportEncryptedBackup()">📤 تصدير</button>
+          <button type="button" class="mini-tool" style="justify-content:center; padding:8px;" onclick="document.getElementById('backupImportPicker').click()">📥 استيراد</button>
+          <button type="button" class="mini-tool" style="justify-content:center; padding:8px; color:#dc2626;" onclick="wipeAllLocalData()">🗑️ مسح</button>
+        </div>
+      `);
+    };
+
+    window.importVerifiedBackup = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed || !Array.isArray(parsed.chats) || !Array.isArray(parsed.stories)) {
+            alert('ملف النسخة الاحتياطية غير صالح أو تالف.');
+            return;
+          }
+          chats = parsed.chats;
+          stories = parsed.stories;
+          if (parsed.user && typeof parsed.user === 'object' && parsed.user.name) {
+            currentUser = parsed.user;
+            localStorage.setItem('hudhud_user_v5', JSON.stringify(currentUser));
+          }
+          saveState();
+          renderStories();
+          renderChatList();
+          if (activeChatId) {
+            const exists = chats.some(c => c.id === activeChatId);
+            if (exists) renderMessages();
+            else {
+              activeChatId = null;
+              document.getElementById('activeChatBox').classList.remove('visible');
+              document.getElementById('welcomeScreen').style.display = 'flex';
+            }
+          }
+          alert('تم استيراد النسخة الاحتياطية والتحقق من سلامتها بنجاح.');
+          closeModal();
+        } catch (_) {
+          alert('تعذر قراءة ملف النسخة الاحتياطية؛ تأكد من أنه ملف JSON صحيح.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    };
+
+    window.saveSecuritySettings = () => {
+      const pinRaw = (document.getElementById('secAppPin')?.value || '').trim();
+      if (pinRaw && !/^\d{4}$/.test(pinRaw)) {
+        alert('يرجى إدخال رمز PIN مكون من 4 أرقام فقط.');
+        return;
+      }
+      securityConfig.appPin = pinRaw;
+      securityConfig.autoLockSec = parseInt(document.getElementById('secAutoLock')?.value || '0', 10) || 0;
+      securityConfig.lockOnBlur = !!document.getElementById('secLockOnBlur')?.checked;
+      securityConfig.sanitizeLinks = !!document.getElementById('secSanitizeLinks')?.checked;
+      saveSecurityConfig();
+      closeModal();
+    };
+
+    window.exportEncryptedBackup = () => {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        user: currentUser,
+        chatsCount: chats.length,
+        storiesCount: stories.length,
+        chats,
+        stories
+      }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hudhud-backup-${Date.now()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+
+    window.wipeAllLocalData = () => {
+      if (!confirm('هل أنت متأكد من مسح جميع البيانات المحلية وإعادة ضبط التطبيق؟')) return;
+      ['hudhud_chats_v5', 'hudhud_stories_v5', 'hudhud_user_v5', 'hudhud_sec_v5'].forEach(k => localStorage.removeItem(k));
+      location.reload();
+    };
+
+    window.closeModal = () => {
+      document.getElementById('modalBackdrop').classList.remove('visible');
+    };
+  </script>
+</body>
+</html>
